@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inference Optimization and GPU Performance Engineering: A Reading List · Study</title><meta name="description" content="A map of resources for studying LLM inference performance engineering, widening from a single request to the GPU, kernels, engines and distributed serving."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-11-30</div> <h1><span class="lang-ko">Inference 최적화 · GPU 성능 엔지니어링 읽기 목록</span><span class="lang-en">Inference Optimization and GPU Performance Engineering: A Reading List</span></h1> <p class="summary"><span class="lang-ko">요청 하나에서 GPU, kernel, 엔진, 분산 서빙으로 넓혀 가며 LLM inference 성능 엔지니어링을 공부하기 위한 자료 지도다.</span><span class="lang-en">A map of resources for studying LLM inference performance engineering, widening from a single request to the GPU, kernels, engines and distributed serving.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>A collection of resources for studying LLM inference optimization and GPU performance engineering. The backbone is the curated list <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">wafer-ai/gpu-perf-engineering-resources</a>; on top of it I have laid out a reading order and topic-based groupings.</p><p>Related lesson: <a href="/study/llm/inference/">/study/llm/inference/</a> · Related note: <a href="/study/notes/strata-local-moe-inference/">Strata: an inference engine that runs large MoE models on a personal PC</a></p><h2 id="1-what-the-list-is">1. What the list is</h2><ul>
+<li>An MIT-licensed list maintained by Wafer, an AI kernel company. Its scope is inference only; training material is included only when the same principles carry over to inference.</li>
+<li>It is organized in the order <strong>one request → one GPU → kernels → engines → distributed</strong>.</li>
+<li>Principle: only original papers, official docs, implementation repos and reproducible implementation write-ups are included. Performance numbers are left out unless they come with the hardware, workload, precision, baseline and the method used to check correctness.</li>
+</ul><h2 id="2-read-these-first-in-this-order">2. Read these first (in this order)</h2><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Resource</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>How to Scale Your Model: Inference (JAX scaling book)</td>
+<td>How a single request flows from prefill to decode; batching, KV memory, parallelism</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Attention Is All You Need</td>
+<td>The computation that is being optimized</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CUDA C++ basics (NVIDIA)</td>
+<td>The shortest introduction to the CUDA execution model</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Programming Massively Parallel Processors (textbook)</td>
+<td>GPU programming, memory, kernel design</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Roofline (CACM 2008)</td>
+<td>The compute / bandwidth / arithmetic-intensity model</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Transformer Inference Arithmetic (kipply)</td>
+<td>Computing FLOPs, parameter bytes, KV bytes and communication volume</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Efficiently Scaling Transformer Inference (MLSys 23)</td>
+<td>Latency, memory and parallelism costs of large-model inference</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Etalon</td>
+<td>TTFT, TPOT, goodput and latency-SLO metrics</td>
+</tr>
+</tbody>
+</table><p>For hands-on practice alongside these, <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a> are a good companion.</p><h2 id="3-overall-structure">3. Overall structure</h2><table>
+<thead>
+<tr>
+<th>Chapter</th>
+<th>What it covers</th>
+<th>Representative resources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. GPU fundamentals</td>
+<td>CUDA model, Hopper/Blackwell tuning guides, PTX/SASS</td>
+<td>CUDA Programming Guide, Blackwell Tuning Guide</td>
+</tr>
+<tr>
+<td>2. Kernel optimization</td>
+<td>transpose, reduction, scan, online softmax, matmul, tensor cores and low precision, attention, sampling, megakernels</td>
+<td>siboehm CUDA matmul, tcgen05 for dummies, FlashAttention 1–4, FlashInfer, DeepGEMM</td>
+</tr>
+<tr>
+<td>3. Programming models and profiling</td>
+<td>Triton, CUTLASS/CuTe/CUDA Tile, ThunderKittens and Helion, AMD and TPU, Nsight, correctness checking</td>
+<td>Triton tutorials, CuTe GEMM tutorial, Nsight Compute</td>
+</tr>
+<tr>
+<td>4. Inference engines</td>
+<td>continuous batching, KV cache (GQA, MLA, KV quantization), quantization (GPTQ, AWQ, NVFP4), speculative decoding (Medusa, EAGLE-3), structured decoding, long context</td>
+<td>Orca, vLLM (PagedAttention), Sarathi-Serve, SGLang</td>
+</tr>
+<tr>
+<td>5. Distributed inference</td>
+<td>TP and NCCL, MoE serving (DeepEP, EPLB), prefill/decode disaggregation (DistServe, Mooncake, Dynamo), production systems, serving benchmarks</td>
+<td>DeepSeek-V3, DistServe, llm-d</td>
+</tr>
+<tr>
+<td>6. Latest hardware</td>
+<td>NVIDIA (Hopper, Blackwell, Rubin), AMD CDNA4, TPU Ironwood, Trainium</td>
+<td>Blackwell microbenchmark papers</td>
+</tr>
+<tr>
+<td>Frontier</td>
+<td>Evaluating AI-generated kernels (KernelBench, SOL-ExecBench, KernelGuard), watchlist</td>
+<td>A fast-moving area</td>
+</tr>
+</tbody>
+</table><h2 id="4-reading-by-topic">4. Reading by topic</h2><p>Rather than reading the list from start to finish, it is more efficient to pick a topic you care about and read a few items together.</p><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Items to read together</th>
+<th>Why read them together</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latest GPU generation</td>
+<td>Blackwell Tuning Guide, tcgen05 for dummies, Blackwell microbenchmark</td>
+<td>Tensor-core instructions and measured characteristics of the Blackwell generation, such as the B200</td>
+</tr>
+<tr>
+<td>MoE serving</td>
+<td>DeepSeek-V3, DeepEP, EPLB, MegaScale-Infer</td>
+<td>All-to-all communication and load balancing in expert parallelism</td>
+</tr>
+<tr>
+<td>Low-precision serving</td>
+<td>OCP FP8, Transformer Engine, NVFP4</td>
+<td>FP8/FP4 formats and scaling schemes</td>
+</tr>
+<tr>
+<td>RL and numerical determinism</td>
+<td>Defeating Nondeterminism in LLM Inference (Thinking Machines)</td>
+<td>The reduction order changes with batch size, so the training engine and the rollout engine assign different probabilities. See the <a href="/study/notes/rl-stability-training-inference-mismatch/">RL stability note</a></td>
+</tr>
+<tr>
+<td>Speculative decoding</td>
+<td>The speculative decoding section of chapter 4, Speculative Decoding: Performance or Illusion?</td>
+<td>Grounds for judging the speedup from measurements on real engines across batch sizes</td>
+</tr>
+<tr>
+<td>Scheduling long requests</td>
+<td>DistServe, Sarathi-Serve, Etalon</td>
+<td>Long prefills blocking other requests’ decode, and how the metrics are defined</td>
+</tr>
+<tr>
+<td>Graders and reward hacking</td>
+<td>Anatomy of a Reward Hack, KernelGuard, Measuring the Checker</td>
+<td>If a grader measures correctness and performance separately, reward hacks appear. It is the same problem as designing an RL verifier</td>
+</tr>
+</tbody>
+</table><h2 id="5-notes">5. Notes</h2><ul>
+<li>“Strata” (OSDI 26, a paper on hierarchical context caching) in the chapter 4 KV cache systems section may be a separate project that only shares its name with the local MoE inference engine covered in the <a href="/study/notes/strata-local-moe-inference/">Strata note</a>. I have not checked.</li>
+</ul></div>
+<div class="lang-block lang-ko"><p>LLM inference 최적화와 GPU 성능 엔지니어링을 공부하기 위한 자료 모음이다. 뼈대는 큐레이션 목록 <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">wafer-ai/gpu-perf-engineering-resources</a>이고, 여기에 읽는 순서와 주제별 묶음을 정리했다.</p><p>관련 레슨: <a href="/study/llm/inference/">/study/llm/inference/</a> · 관련 노트: <a href="/study/notes/strata-local-moe-inference/">Strata: 큰 MoE를 개인 PC에서 돌리는 추론 엔진</a></p><h2 id="1-목록의-성격">1. 목록의 성격</h2><ul>
+<li>AI kernel 회사 Wafer가 관리하는 MIT 라이선스 목록이다. 범위는 inference만이고, 학습 자료는 같은 원리가 inference에도 쓰일 때만 넣는다.</li>
+<li>구성 순서는 <strong>요청 하나 → GPU 하나 → kernel → 엔진 → 분산</strong>이다.</li>
+<li>원칙: 원 논문·공식 문서·구현 repo·재현 가능한 구현기만 넣는다. 성능 수치는 하드웨어·워크로드·정밀도·기준·정합성 확인 방법이 함께 없으면 뺀다.</li>
+</ul><h2 id="2-먼저-읽을-것-이-순서로">2. 먼저 읽을 것 (이 순서로)</h2><table>
+<thead>
+<tr>
+<th>#</th>
+<th>자료</th>
+<th>얻는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>How to Scale Your Model: Inference (JAX scaling book)</td>
+<td>요청 하나가 prefill → decode로 가는 흐름, batching·KV 메모리·병렬화</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Attention Is All You Need</td>
+<td>최적화 대상이 되는 계산</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CUDA C++ basics (NVIDIA)</td>
+<td>CUDA 실행 모델의 최단 입문</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Programming Massively Parallel Processors (교재)</td>
+<td>GPU 프로그래밍·메모리·kernel 설계</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Roofline (CACM 2008)</td>
+<td>compute·대역폭·arithmetic intensity 모델</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Transformer Inference Arithmetic (kipply)</td>
+<td>FLOPs·파라미터 bytes·KV bytes·통신량 계산</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Efficiently Scaling Transformer Inference (MLSys 23)</td>
+<td>큰 모델 inference의 latency·메모리·병렬화 비용</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Etalon</td>
+<td>TTFT·TPOT·goodput·latency SLO 지표</td>
+</tr>
+</tbody>
+</table><p>실습 짝으로는 <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a>가 좋다.</p><h2 id="3-전체-구성">3. 전체 구성</h2><table>
+<thead>
+<tr>
+<th>장</th>
+<th>다루는 것</th>
+<th>대표 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. GPU 기초</td>
+<td>CUDA 모델, Hopper·Blackwell tuning guide, PTX·SASS</td>
+<td>CUDA Programming Guide, Blackwell Tuning Guide</td>
+</tr>
+<tr>
+<td>2. Kernel 최적화</td>
+<td>transpose·reduction·scan·online softmax, matmul, tensor core·저정밀, attention, sampling, megakernel</td>
+<td>siboehm CUDA matmul, tcgen05 for dummies, FlashAttention 1–4, FlashInfer, DeepGEMM</td>
+</tr>
+<tr>
+<td>3. 프로그래밍 모델·프로파일링</td>
+<td>Triton, CUTLASS/CuTe/CUDA Tile, ThunderKittens·Helion, AMD·TPU, Nsight, 정합성 검증</td>
+<td>Triton tutorials, CuTe GEMM tutorial, Nsight Compute</td>
+</tr>
+<tr>
+<td>4. Inference 엔진</td>
+<td>continuous batching, KV cache(GQA·MLA·KV 양자화), 양자화(GPTQ·AWQ·NVFP4), speculative decoding(Medusa·EAGLE-3), structured decoding, long context</td>
+<td>Orca, vLLM(PagedAttention), Sarathi-Serve, SGLang</td>
+</tr>
+<tr>
+<td>5. 분산 inference</td>
+<td>TP·NCCL, MoE serving(DeepEP·EPLB), prefill/decode 분리(DistServe·Mooncake·Dynamo), 운영 시스템, 서빙 벤치</td>
+<td>DeepSeek-V3, DistServe, llm-d</td>
+</tr>
+<tr>
+<td>6. 최신 하드웨어</td>
+<td>NVIDIA(Hopper·Blackwell·Rubin), AMD CDNA4, TPU Ironwood, Trainium</td>
+<td>Blackwell microbenchmark 논문</td>
+</tr>
+<tr>
+<td>Frontier</td>
+<td>AI가 만든 kernel 평가(KernelBench·SOL-ExecBench·KernelGuard), watchlist</td>
+<td>빨리 바뀌는 영역</td>
+</tr>
+</tbody>
+</table><h2 id="4-주제별로-묶어-읽기">4. 주제별로 묶어 읽기</h2><p>목록을 처음부터 끝까지 읽기보다 관심 주제에 맞춰 몇 항목을 묶어 보는 편이 효율적이다.</p><table>
+<thead>
+<tr>
+<th>주제</th>
+<th>묶어 읽을 항목</th>
+<th>왜 함께 보나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>최신 GPU 세대</td>
+<td>Blackwell Tuning Guide, tcgen05 for dummies, Blackwell microbenchmark</td>
+<td>B200 같은 Blackwell 세대의 tensor core 명령과 실측 특성</td>
+</tr>
+<tr>
+<td>MoE 서빙</td>
+<td>DeepSeek-V3, DeepEP, EPLB, MegaScale-Infer</td>
+<td>expert parallelism의 all-to-all 통신과 부하 균형</td>
+</tr>
+<tr>
+<td>저정밀 서빙</td>
+<td>OCP FP8, Transformer Engine, NVFP4</td>
+<td>FP8·FP4 형식과 scaling 방식</td>
+</tr>
+<tr>
+<td>RL과 수치 결정성</td>
+<td>Defeating Nondeterminism in LLM Inference (Thinking Machines)</td>
+<td>batch 크기에 따라 reduction 순서가 바뀌어 학습 엔진과 rollout 엔진의 확률이 달라지는 문제. <a href="/study/notes/rl-stability-training-inference-mismatch/">RL 안정성 노트</a> 참고</td>
+</tr>
+<tr>
+<td>Speculative decoding</td>
+<td>4장의 speculative decoding 절, Speculative Decoding: Performance or Illusion?</td>
+<td>실제 엔진·batch 크기별 측정으로 속도 이득을 판단하는 근거</td>
+</tr>
+<tr>
+<td>긴 요청의 스케줄링</td>
+<td>DistServe, Sarathi-Serve, Etalon</td>
+<td>긴 prefill이 다른 요청의 decode를 막는 문제와 지표 정의</td>
+</tr>
+<tr>
+<td>채점기와 reward hacking</td>
+<td>Anatomy of a Reward Hack, KernelGuard, Measuring the Checker</td>
+<td>채점기가 정합성과 성능을 따로 재면 reward hack이 생긴다. RL verifier 설계와 같은 문제다</td>
+</tr>
+</tbody>
+</table><h2 id="5-메모">5. 메모</h2><ul>
+<li>4장 KV cache systems에 나오는 “Strata”(OSDI 26, 계층형 context caching 논문)는 <a href="/study/notes/strata-local-moe-inference/">Strata 노트</a>에서 다룬 로컬 MoE 추론 엔진과 이름만 같은 별개 프로젝트일 수 있다. 확인하지는 않았다.</li>
+</ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>

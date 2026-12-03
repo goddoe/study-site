@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Weight-Space Programming: LLMs Reading and Editing Weights Directly · Study</title><meta name="description" content="Summarizes the experiments in which a general-purpose LLM interprets, edits or writes from scratch the weights of another neural network without gradients (&#34;Sparks of Weight-Space Programming&#34;), along with the criticism and replications."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-11-07</div> <h1><span class="lang-ko">Weight-Space Programming: LLM이 가중치를 직접 읽고 고친다</span><span class="lang-en">Weight-Space Programming: LLMs Reading and Editing Weights Directly</span></h1> <p class="summary"><span class="lang-ko">범용 LLM이 gradient 없이 다른 신경망의 가중치를 해석하고 고치거나 새로 쓰는 실험(&quot;Sparks of Weight-Space Programming&quot;)과 그에 대한 반론·재현을 정리한다.</span><span class="lang-en">Summarizes the experiments in which a general-purpose LLM interprets, edits or writes from scratch the weights of another neural network without gradients (&quot;Sparks of Weight-Space Programming&quot;), along with the criticism and replications.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>The source is the blog post <a href="https://rikiyat.github.io/blog/weight-space-programming/">“Sparks of Weight-Space Programming”</a> (2026-11-02) by Takehi, Teoh, Zhang and Khattab of MIT CSAIL. The run logs are public at <a href="https://github.com/RikiyaT/lm_understand-logs">RikiyaT/lm_understand-logs</a>, and the edited model at <a href="https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming">RikiyaT/Qwen3.5-0.8B-weight-space-programming</a>.</p><p>Related lesson: <a href="/study/dl/transformer/">/study/dl/transformer/</a></p><h2 id="1-what-it-is">1. What it is</h2><ul>
+<li>A general-purpose LLM (GPT-6 Astra), with no optimizer or gradients, reads and interprets the weights of another neural network and edits them directly toward a natural-language goal, or writes them from scratch.</li>
+<li>It is a blog post plus released logs, not a paper. The authors themselves call it “sparks”, i.e. a very early stage, and say they are building benchmarks and a harness.</li>
+</ul><h2 id="2-experimental-results">2. Experimental results</h2><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Target</th>
+<th>Conditions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read: which game?</td>
+<td>PPO policy MLP, 17K weights ×4</td>
+<td>Raw numbers only, no tools</td>
+<td>4/4 correct</td>
+</tr>
+<tr>
+<td>Read: which shape?</td>
+<td>DDPM MLP 24K ×3</td>
+<td>No tools</td>
+<td>3/3 correct (drew filled shapes as outlines)</td>
+</tr>
+<tr>
+<td>Read: which language?</td>
+<td>Character-level transformer 7M, middle 4 blocks only</td>
+<td>Could analyze weights with Python, could not run the model</td>
+<td>3/3 correct, every induction head identified</td>
+</tr>
+<tr>
+<td>Read: spot the sycophantic model</td>
+<td>Gemma 3 270M honest/sycophantic pairs</td>
+<td>Weights only</td>
+<td>0/4, failed. 3/3 when given a tool that exposes attention outputs</td>
+</tr>
+<tr>
+<td>Write: fix a stuck RL policy</td>
+<td>Kinetix car, 172K</td>
+<td>One episode + the weights, single attempt</td>
+<td>0/256 → 1,024/1,024 successes, 3.5% of weights changed</td>
+</tr>
+<tr>
+<td>Write: from scratch</td>
+<td>MinAtar policies (zero-initialized)</td>
+<td>Rules and code only, no data, in one go</td>
+<td>Breakout 517 (PPO-500M 25), Seaquest 53 (89), Asterix 53 (55)</td>
+</tr>
+<tr>
+<td>Write: Go</td>
+<td>1.48M 9×9 Go network</td>
+<td>50 forward passes allowed</td>
+<td>Beat a same-size PPO network trained on 20 million games</td>
+</tr>
+<tr>
+<td>Fix: LLM math</td>
+<td>Qwen3.5-0.8B (thinking)</td>
+<td>Python, no GPU or gradients, 50 forward passes</td>
+<td>MATH-500 7.9 → 48.1, GSM8K 13.8 → 67.1, share of answers hitting the 32K limit 93% → 33%</td>
+</tr>
+</tbody>
+</table><ul>
+<li>How Qwen was fixed: it found the direction that produces repetition (looping) in the MLPs of layers 15 and 19, and subtracted that direction from 64 output columns in each. 131,072 weights were changed, 0.016% of the total.</li>
+<li>With 10 or 25 forward passes there was almost no improvement (12.3 and 14.1). The large gain appeared only at 50.</li>
+<li>Gemma 3 270M did not improve, because it repeated little to begin with (8.5%). The authors’ interpretation: “it can remove an obstacle that was in the way, but it cannot add a capability that isn’t there.”</li>
+<li>Cost, time and token counts were not disclosed.</li>
+</ul><h2 id="3-criticism-and-replications">3. Criticism and replications</h2><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Gist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://honnibal.dev/blog/astra-read-write-misleading">Honnibal</a></td>
+<td>The “just from the weights” framing is misleading. Only the three small 17K–172K models were done from raw numbers; the headline Qwen result used Python and model execution (50 forward passes). Failures were downplayed</td>
+</tr>
+<tr>
+<td><a href="https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/">Goedecke</a></td>
+<td>A human could guess the game from a heatmap of first-layer norms. The Qwen edit is a standard steering/abliteration technique (Heretic-style). It is not a new paradigm, and training is the better path</td>
+</tr>
+<tr>
+<td><a href="https://simonwillison.net/2026/Nov/3/qwen-can-interpret-model-weights/">Simon Willison</a></td>
+<td>Reproduced the game guessing with a local Qwen 3.8 27B: 3/4 (failed on Freeway). 45–65 minutes per game, 40K+ reasoning tokens</td>
+</tr>
+<tr>
+<td>Ahsen Khaliq (Hugging Face)</td>
+<td>Rebuilt the edited Qwen checkpoint from the logs and reproduced MATH-500 51.0</td>
+</tr>
+<tr>
+<td><a href="https://csinva.io/weight-space-programming-autoresearch/analyze/toy_examples/report.html">Chandan Singh</a></td>
+<td>A Claude agent hand-wrote weights into an empty transformer and solved 10 algorithmic tasks at 100% (within 3 attempts). The language tasks were invalid because it looked at the evaluation set</td>
+</tr>
+</tbody>
+</table><h2 id="4-takeaways">4. Takeaways</h2><ul>
+<li>What the Qwen result actually amounts to is closer to automating steering/abliteration: “an agent finds the repetition direction through activation analysis and subtracts it from the weights.” It is the same symptom as the context overflow and repetition collapse that show up during RL training, so a small experiment that hands repetition-direction removal to an agent, instead of training, is worth trying.</li>
+<li>That said, the effect was large because this was an extreme case: a 0.8B thinking model where 93% of outputs hit the length limit. A model that repeated little to begin with (Gemma) did not improve.</li>
+<li>It is still weak for auditing. Finding backdoors or sycophancy from the weights alone failed; a tool that runs the model was needed.</li>
+</ul></div>
+<div class="lang-block lang-ko"><p>원문은 MIT CSAIL의 Takehi·Teoh·Zhang·Khattab이 쓴 블로그 <a href="https://rikiyat.github.io/blog/weight-space-programming/">“Sparks of Weight-Space Programming”</a>(2026-11-02)이다. 실행 로그는 <a href="https://github.com/RikiyaT/lm_understand-logs">RikiyaT/lm_understand-logs</a>, 고친 모델은 <a href="https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming">RikiyaT/Qwen3.5-0.8B-weight-space-programming</a>에 공개되어 있다.</p><p>관련 레슨: <a href="/study/dl/transformer/">/study/dl/transformer/</a></p><h2 id="1-무엇인가">1. 무엇인가</h2><ul>
+<li>범용 LLM(GPT-6 Astra)이 optimizer나 gradient 없이 다른 신경망의 가중치를 읽어 해석하고, 자연어 목표대로 직접 고치거나 처음부터 쓴다.</li>
+<li>논문이 아니라 블로그와 로그 공개다. 저자들도 “sparks”, 즉 아주 초기 단계라고 하며 벤치마크와 harness를 만드는 중이라고 밝힌다.</li>
+</ul><h2 id="2-실험-결과">2. 실험 결과</h2><table>
+<thead>
+<tr>
+<th>실험</th>
+<th>대상</th>
+<th>조건</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>읽기: 어떤 게임?</td>
+<td>PPO 정책 MLP 17K 가중치 ×4</td>
+<td>도구 없이 숫자만</td>
+<td>4/4 정답</td>
+</tr>
+<tr>
+<td>읽기: 어떤 모양?</td>
+<td>DDPM MLP 24K ×3</td>
+<td>도구 없이</td>
+<td>3/3 정답 (채운 도형을 윤곽선으로 그림)</td>
+</tr>
+<tr>
+<td>읽기: 어떤 언어?</td>
+<td>문자 단위 transformer 7M, 중간 4블록만</td>
+<td>Python으로 가중치 분석 가능, 실행 불가</td>
+<td>3/3 정답, induction head 전부 맞춤</td>
+</tr>
+<tr>
+<td>읽기: 아첨 모델 구분</td>
+<td>Gemma 3 270M 정직/아첨 쌍</td>
+<td>가중치만</td>
+<td>0/4 실패. attention 출력 도구를 주면 3/3</td>
+</tr>
+<tr>
+<td>쓰기: 막힌 RL 정책 고치기</td>
+<td>Kinetix 자동차 172K</td>
+<td>에피소드 1개 + 가중치, 1회</td>
+<td>0/256 → 1,024/1,024 성공, 가중치 3.5% 수정</td>
+</tr>
+<tr>
+<td>쓰기: 처음부터</td>
+<td>MinAtar 정책 (0 초기화)</td>
+<td>규칙·코드만, 데이터 없음, 한 번에</td>
+<td>Breakout 517 (PPO-500M 25), Seaquest 53 (89), Asterix 53 (55)</td>
+</tr>
+<tr>
+<td>쓰기: Go</td>
+<td>1.48M 9×9 Go 네트워크</td>
+<td>forward 50회 허용</td>
+<td>2천만 판 학습한 같은 크기 PPO를 이김</td>
+</tr>
+<tr>
+<td>고치기: LLM 수학</td>
+<td>Qwen3.5-0.8B (thinking)</td>
+<td>Python, GPU·gradient 없음, forward 50회</td>
+<td>MATH-500 7.9 → 48.1, GSM8K 13.8 → 67.1, 32K 한도 도달 비율 93% → 33%</td>
+</tr>
+</tbody>
+</table><ul>
+<li>Qwen을 고친 방법: 반복(looping)을 만드는 방향을 layer 15·19의 MLP에서 찾아, 출력 열 64개씩에서 그 방향을 빼냈다. 수정한 가중치는 131,072개로 전체의 0.016%다.</li>
+<li>forward 10회·25회로는 거의 고쳐지지 않았다(12.3·14.1). 50회에서만 큰 개선이 나왔다.</li>
+<li>Gemma 3 270M은 원래 반복이 적어(8.5%) 개선이 없었다. 저자들의 해석은 “막고 있던 장애물을 없앨 수는 있어도 없는 능력을 더하지는 못한다”는 것이다.</li>
+<li>비용·시간·토큰 수는 공개하지 않았다.</li>
+</ul><h2 id="3-반론과-재현">3. 반론과 재현</h2><table>
+<thead>
+<tr>
+<th>출처</th>
+<th>요지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://honnibal.dev/blog/astra-read-write-misleading">Honnibal</a></td>
+<td>“가중치만 보고”라는 틀이 오해의 소지가 있다. 숫자만 본 것은 17K–172K 소형 3개뿐이고, Qwen 대표 결과는 Python과 모델 실행(forward 50회)을 썼다. 실패 사례가 축소되었다</td>
+</tr>
+<tr>
+<td><a href="https://www.seangoedecke.com/llms-are-not-superhuman-at-reading-and-writing-neural-network-weights/">Goedecke</a></td>
+<td>게임 맞히기는 첫 층 norm heatmap으로 사람도 할 수 있다. Qwen 수정은 steering/abliteration(Heretic류)의 표준 기법이다. 새 패러다임이 아니며 학습이 더 나은 길이다</td>
+</tr>
+<tr>
+<td><a href="https://simonwillison.net/2026/Nov/3/qwen-can-interpret-model-weights/">Simon Willison</a></td>
+<td>로컬 Qwen 3.8 27B로 게임 맞히기를 재현해 3/4(Freeway 실패). 게임당 45–65분, reasoning 4만 토큰 이상</td>
+</tr>
+<tr>
+<td>Ahsen Khaliq (Hugging Face)</td>
+<td>로그로 Qwen 수정 체크포인트를 재구성해 MATH-500 51.0을 재현</td>
+</tr>
+<tr>
+<td><a href="https://csinva.io/weight-space-programming-autoresearch/analyze/toy_examples/report.html">Chandan Singh</a></td>
+<td>Claude agent가 빈 transformer에 손으로 가중치를 써서 알고리즘 과제 10개를 100% 해결(3회 이내). 언어 과제는 평가셋을 열람해 무효</td>
+</tr>
+</tbody>
+</table><h2 id="4-정리">4. 정리</h2><ul>
+<li>Qwen 결과의 실체는 “agent가 activation 분석으로 반복 방향을 찾아 가중치에서 빼는” steering/abliteration의 자동화에 가깝다. RL 학습 중 나타나는 context 초과·반복 붕괴와 같은 증상이라, 학습 대신 반복 방향 제거를 agent에게 맡겨 보는 작은 실험은 해 볼 만하다.</li>
+<li>다만 0.8B thinking 모델에서 93%가 길이 한도에 걸리는 극단적인 경우라 효과가 컸다. 원래 반복이 적은 모델(Gemma)에서는 개선이 없었다.</li>
+<li>감사(auditing) 용도로는 아직 약하다. 가중치만으로 백도어·아첨을 찾는 것은 실패했고, 모델을 실행하는 도구가 있어야 했다.</li>
+</ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>

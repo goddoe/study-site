@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>About · Study</title><meta name="description" content="ML, DL, LLMs and RL for LLM agents — an interactive study site with runnable code. Sungju Kim."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/">Notes</a> <a href="/study/about/" aria-current="page">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"><h1>About</h1></header> <article class="prose"><div class="lang-block lang-en"><p>This site is Sungju Kim’s personal study notebook. It has two goals.</p><ol>
+<li><strong>Rebuild the foundations by hand.</strong> From loss functions to GRPO, every algorithm is implemented from scratch in NumPy and shaken with figures you control.</li>
+<li><strong>Keep a map of modern post-training.</strong> RL for LLMs and agents changes fast, so this is where the lines between the classics and the latest papers are drawn.</li>
+</ol><h2 id="structure">Structure</h2><ul>
+<li><strong>Tracks I–III</strong> — ML, DL and LLM fundamentals. Classic order, with more weight on what post-training reuses.</li>
+<li><strong>Tracks IV–V</strong> — RL fundamentals and RL for LLMs and agents, built on Nathan Lambert’s <a href="https://rlhfbook.com/">RLHF Book</a> and course plus 2025–26 research.</li>
+<li><strong>Track VI</strong> — reviews of frontier-lab technical reports from the US and China.</li>
+<li><strong>Notes</strong> — papers and reports read outside the curriculum.</li>
+</ul><h2 id="tech">Tech</h2><p>A static <a href="https://astro.build">Astro</a> site, KaTeX for math, dependency-free Canvas 2D figures, and <a href="https://pyodide.org">Pyodide</a> (CPython + NumPy in the browser) for code. Same stack as the blog <a href="/">goddoe.github.io</a>, so it can be merged in as the <code>/study/</code> section.</p></div>
+<div class="lang-block lang-ko"><p>이 사이트는 Sungju Kim의 개인 학습 노트입니다. 목표는 두 가지입니다.</p><ol>
+<li><strong>기초를 손으로 다시 쌓는다.</strong> 손실 함수부터 GRPO까지, 각 알고리즘을 NumPy로 바닥부터 구현하고 그림으로 직접 흔들어 본다.</li>
+<li><strong>최신 사후학습의 지도를 갖는다.</strong> LLM과 agent를 위한 RL은 빠르게 변하므로, 고전과 최신 논문 사이의 연결선을 한곳에 모은다.</li>
+</ol><h2 id="구성">구성</h2><ul>
+<li><strong>Track I–III</strong> — ML · DL · LLM 기초. 고전 교과서의 순서를 따르되, 사후학습에서 실제로 다시 쓰이는 개념에 비중을 둔다.</li>
+<li><strong>Track IV–V</strong> — RL 기초와 LLM·Agent를 위한 RL. Nathan Lambert의 <a href="https://rlhfbook.com/">RLHF Book</a>과 강의 구성을 뼈대로, 2025–26년의 GRPO 계열·agent RL 연구를 더했다.</li>
+<li><strong>Track VI</strong> — 미·중 frontier lab 기술 보고서 리뷰.</li>
+<li><strong>Notes</strong> — 커리큘럼 밖에서 읽은 논문·보고서 정리.</li>
+</ul><h2 id="기술">기술</h2><p><a href="https://astro.build">Astro</a> 정적 사이트, 수식은 KaTeX, 그림은 의존성 없는 Canvas 2D 코드, 코드 실행은 <a href="https://pyodide.org">Pyodide</a>(브라우저 안의 CPython + NumPy)입니다. 블로그 <a href="/">goddoe.github.io</a>와 같은 스택이라 <code>/study/</code> 섹션으로 합칠 수 있습니다.</p></div></article> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>

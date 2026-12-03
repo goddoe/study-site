@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not found · Study</title><meta name="description" content="ML, DL, LLMs and RL for LLM agents — an interactive study site with runnable code. Sungju Kim."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/">Notes</a> <a href="/study/about/">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"> <div class="kicker">404</div> <h1><span class="lang-ko">페이지를 찾지 못했습니다</span><span class="lang-en">Page not found</span></h1> <p class="summary"><a href="/study/"><span class="lang-ko">커리큘럼으로 돌아가기</span><span class="lang-en">Back to the curriculum</span></a></p> </header> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MAI-Base-2 Pre-training (Microsoft AI) · Study</title><meta name="description" content="Microsoft AI's pre-training report on an 80B active / 2.8T total MoE trained on 50T tokens, covered in order: scaling ladder, hyperparameter laws, MoE and Muon implementation, and data."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-10-17</div> <h1><span class="lang-ko">MAI-Base-2 사전학습 (Microsoft AI)</span><span class="lang-en">MAI-Base-2 Pre-training (Microsoft AI)</span></h1> <p class="summary"><span class="lang-ko">80B active / 2.8T total MoE를 50T 토큰으로 학습한 Microsoft AI의 사전학습 보고서를 scaling ladder, 하이퍼파라미터 법칙, MoE·Muon 구현, 데이터 순으로 정리한다.</span><span class="lang-en">Microsoft AI&#39;s pre-training report on an 80B active / 2.8T total MoE trained on 50T tokens, covered in order: scaling ladder, hyperparameter laws, MoE and Muon implementation, and data.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>The source is Microsoft AI’s 13-page report <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf?v=2">“Frontier Pre-training at Microsoft AI”</a>. Equations inside figures and some tables could not be extracted as text, so the gaps are marked “see the original figure.”</p><p>Related lessons: <a href="/study/llm/pretraining-and-scaling/">/study/llm/pretraining-and-scaling/</a> · <a href="/study/ml/optimizers/">/study/ml/optimizers/</a></p><h2 id="1-summary">1. Summary</h2><ul>
+<li>MAI-Base-2 is an 80B active / 2.8T total MoE. It was trained on 50T tokens on 16k GB200s over 38 days (2026-08 to 09), and was in post-training at the time of the report.</li>
+<li>It has the lowest held-out BPB among the compared 1T+ models on all four sets (code, QA, STEM, math).</li>
+<li>Measured by the pre-training FLOPs needed to reach the same BPB, it is 4.2–12.3× more efficient than DeepSeek-V4-Pro-Base and 6.3–12.7× more efficient than MAI-Base-1 (June).</li>
+<li>Three things are central:
+<ol>
+<li>A scaling ladder that matches even the number of data repetitions, and hyperparameter scaling laws</li>
+<li>Improved MoE and Muon implementations, plus activation gradient clipping</li>
+<li>Data expansion (+36% unique) and native vision</li>
+</ol>
+</li>
+<li>Only organic data was used, without distillation. This is the result of tracking data provenance so the weights can be licensed through Foundry.</li>
+</ul><h2 id="2-model-spec-comparison">2. Model spec comparison</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>MAI-Base-1</th>
+<th>MAI-Base-2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>active / total</td>
+<td>35B / 1T</td>
+<td>80B / 2.8T</td>
+</tr>
+<tr>
+<td>layers / hidden</td>
+<td>78 / 6656</td>
+<td>102 / 8704</td>
+</tr>
+<tr>
+<td>MoE placement</td>
+<td>Alternating dense FFN and MoE</td>
+<td>MoE in every layer</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>shared 0 + routed 8 / 512</td>
+<td>shared 1 + routed 7 / 512</td>
+</tr>
+<tr>
+<td>expert FFN / down proj</td>
+<td>10240 / 3072</td>
+<td>8704 / 4096</td>
+</tr>
+<tr>
+<td>attention (KV / Q heads)</td>
+<td>global (every 6 layers) 8/80, local 8/80</td>
+<td>global (every 6 layers) 2/96, local 16/96</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>tied</td>
+<td>untied</td>
+</tr>
+<tr>
+<td>Training tokens</td>
+<td>30T</td>
+<td>50T</td>
+</tr>
+<tr>
+<td>optimizer</td>
+<td>AdamW</td>
+<td>Muon (2D parameters except embeddings) + AdamW</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>tensor-wise delayed scaling E4M3/E5M2</td>
+<td>MXFP8 E4M3</td>
+</tr>
+<tr>
+<td>gradient clipping</td>
+<td>global weight grad</td>
+<td>global weight grad + activation grad</td>
+</tr>
+<tr>
+<td>Vision</td>
+<td>Text only</td>
+<td>Native VLM (encoder-free)</td>
+</tr>
+</tbody>
+</table><ul>
+<li>Training efficiency: average MFU 21% (relative to GB200 BF16 2.5 PFLOPS, excluding recompute and optimizer FLOPs), goodput 89%.</li>
+<li>The attention row came out of the PDF table garbled and was reconstructed from positions. It is worth checking the original table.</li>
+</ul><h2 id="3-held-out-bpb-lower-is-better-figure-1">3. Held-out BPB (lower is better, Figure 1)</h2><table>
+<thead>
+<tr>
+<th>Model (active/total)</th>
+<th>Code</th>
+<th>QA</th>
+<th>STEM</th>
+<th>Math</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAI-Base-1 (35B/1T)</td>
+<td>0.2401</td>
+<td>0.4440</td>
+<td>0.4026</td>
+<td>0.3939</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Pro-RL* (42B/1.02T)</td>
+<td>0.2446</td>
+<td>0.4513</td>
+<td>0.3975</td>
+<td>0.3803</td>
+</tr>
+<tr>
+<td>Qwen3.8* (95B/2.4T)</td>
+<td>0.2400</td>
+<td>0.4427</td>
+<td>0.3978</td>
+<td>0.3752</td>
+</tr>
+<tr>
+<td>DeepSeek-V4-Pro-Base (49B/1.6T)</td>
+<td>0.2370</td>
+<td>0.4351</td>
+<td>0.3968</td>
+<td>0.3862</td>
+</tr>
+<tr>
+<td>Kimi-K3* (104B/2.8T)</td>
+<td>0.2264</td>
+<td>0.4269</td>
+<td>0.3761</td>
+<td>0.3589</td>
+</tr>
+<tr>
+<td><strong>MAI-Base-2 (80B/2.8T)</strong></td>
+<td><strong>0.2203</strong></td>
+<td><strong>0.4162</strong></td>
+<td><strong>0.3653</strong></td>
+<td><strong>0.3561</strong></td>
+</tr>
+</tbody>
+</table><ul>
+<li>* Marked models have no public base, so they were measured with post-trained checkpoints; direct comparison comes with a caveat.</li>
+<li>Evaluation sets: code is Microsoft AI’s internal codebase; STEM, math and QA are sets commissioned from external vendors to avoid contamination. They were decontaminated against the training data.</li>
+<li>BPB (bits per byte) is tokenizer-independent, so it is used to compare models with different tokenizers.</li>
+</ul><h2 id="4-scaling-science">4. Scaling science</h2><h3 id="scaling-ladder">Scaling ladder</h3><ul>
+<li>A single number, the layer count <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span>, determines the whole architecture. For example, hidden <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>256</mn><mn>3</mn></mfrac></mstyle><mi>L</mi></mrow><annotation encoding="application/x-tex">= \tfrac{256}{3} L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">256</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">L</span></span></span></span>, and the number of query heads is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> rounded to a multiple of 16. The ladder rungs are named L18, L24, …, L42.</li>
+<li>The tokens-per-active-parameter ratio (TPP) is held fixed while size grows.</li>
+<li><strong>Source scaling</strong>: even in small runs, unique data is reduced so that each dataset is repeated the same number of times as in the final run.
+<ul>
+<li>Example: if a dataset is repeated 8 times in the 50T run, the 5T run uses only 1/10 of that data, so it is also seen 8 times.</li>
+<li>Without this, small-scale experiments pick architectures and hyperparameters with weak regularization, and those choices overfit at large scale. It is cited as key to scaling stably all the way to 2.8T.</li>
+</ul>
+</li>
+<li>The L18–L42 ladder fit predicted final performance accurately (Figure 2).</li>
+</ul><h3 id="measuring-recipe-efficiency-separating-model-size-from-compute">Measuring recipe efficiency: separating model size from compute</h3><ul>
+<li>For each of the 4 evaluations, a separate scaling law of BPB vs. training FLOPs is fit. Using that fit to estimate the FLOPs needed to reach DeepSeek-V4-Pro-Base’s BPB, and comparing with its actual FLOPs, gives the 4.2–12.3× above.</li>
+<li>The MAI-Base-2 final point is included in the fit, so the estimate is an interpolation rather than an extrapolation.</li>
+</ul><h3 id="hyperparameter-scaling-laws">Hyperparameter scaling laws</h3><ul>
+<li>With respect to learning rate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span> and weight decay <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span>, performance is most sensitive to the product <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">\eta\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span></span></span></span>. So instead of a rectangular <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> grid they sweep an <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> grid, and pick the optimum with a 2D quadratic fit.</li>
+<li>Result (Figure 4):</li>
+</ul><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>η</mi><mo>∗</mo></msup><msup><mi>λ</mi><mo>∗</mo></msup><mo>=</mo><mfrac><mn>17.04</mn><mtext>steps</mtext></mfrac></mrow><annotation encoding="application/x-tex">\eta^*\lambda^* = \frac{17.04}{\text{steps}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9331em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2019em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">steps</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">17.04</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><msup><mi>η</mi><mo>∗</mo></msup><mo>=</mo><mo>−</mo><mn>1.505</mn><mo>−</mo><mn>0.572</mn><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>steps</mtext><mo stretchy="false">)</mo><mo>+</mo><mn>0.174</mn><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>TPP</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log \eta^* = -1.505 - 0.572 \log(\text{steps}) + 0.174 \log(\text{TPP})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9331em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.505</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.572</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">steps</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.174</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">TPP</span></span><span class="mclose">)</span></span></span></span></span><ul>
+<li>The exponent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\approx -1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span> in the first equation agrees with the view that the time scale of decoupled weight decay, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(\eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span>, should be a fixed fraction of the training length.</li>
+<li>The steps exponent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\approx -0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.5</span></span></span></span> in the second equation agrees with the rule of thumb “double the batch, multiply the learning rate by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span>.”</li>
+<li>A dropout scaling law was derived the same way (the equation is in a figure and could not be extracted; see page 7 of the original).</li>
+<li>Estimated at small scale → confirmed at medium scale to be consistently better than existing heuristics → the MAI-Base-2 hyperparameters were set by these laws.</li>
+</ul><h2 id="5-modelinfrastructure-co-design">5. Model/infrastructure co-design</h2><p>The decision metric is the <strong>efficiency gain (EG)</strong>: the ratio of compute needed to reach the same loss as a baseline. They mainly look at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>time</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{time}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">time</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, measured in wall-clock time on the current infrastructure, and use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>FLOPs</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{FLOPs}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">FLOPs</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> to see the potential. Where something wins on FLOPs but loses on time, that is where to invest in infrastructure.</p><h3 id="moe">MoE</h3><ul>
+<li>MoE in every layer was always better on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>FLOPs</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{FLOPs}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">FLOPs</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, but at MAI-Base-1 time, implementation inefficiencies made alternating layers the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>time</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{time}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">time</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> optimum.</li>
+<li>There were two causes: memory fragmentation from dynamic routing plus memory reserved against extreme imbalance, and per-expert overhead that grows as experts become smaller and more numerous. Fixing these raised MoE-layer MFU from 24% to 35%.</li>
+<li><strong>Multi-round dropless MoE</strong>: experts are grouped, and rounds of dispatch → compute → collect run with a fixed per-expert capacity. Overflow tokens are handled in extra rounds, and spare capacity within the same group is borrowed. Memory is fixed regardless of imbalance, so there is no fragmentation and no OOM. The capacity is set so that normally a single round suffices.
+<ul>
+<li>Token dropping hurt performance.</li>
+<li>Communication overlaps with compute except for the first dispatch and the last collect, and the backward pass overlaps entirely.</li>
+</ul>
+</li>
+<li>Reducing per-expert overhead: GEMMs and NVLink transfers batched per expert group, GPU-resident token metadata with GPU-driven all-to-all, direct NVLink exchange via symmetric memory, and reducing the load-balancing loss across all layers at once.</li>
+</ul><h3 id="muon">Muon</h3><ul>
+<li>More stable than AdamW, with a larger efficiency gain.</li>
+<li>The problem is the conflict with ZeRO sharding: Newton–Schulz iterations need the full matrix. So the momentum is resharded at the optimizer step: FP32 shard → BF16 → all-to-all so each GPU owns a few full matrices → symmetry-aware Newton–Schulz → all-to-all back to the original sharding.</li>
+<li>Several batches are prefetched to overlap communication, resharding metadata is cached, and small weights such as the router are replicated and then all-gathered.</li>
+<li>Result: Muon takes 2.1% of iteration time (165 ms). The theoretical minimum under the communication bottleneck is 55 ms; the gap comes from stragglers, kernel dispatch, imbalance and memory copies.</li>
+</ul><h3 id="activation-gradient-clipping">Activation gradient clipping</h3><ul>
+<li>Global weight gradient clipping shrinks the gradient of the whole batch because of a few outlier samples. Clipping activation gradients at specific points in the network targets only the outliers.</li>
+<li>Combined with Muon, the range of gradient norms became much narrower than in MAI-Base-1 (Figure 7), and the loss curve was smooth throughout (Figure 5).</li>
+<li>Most changes give a constant EG regardless of scale, but this technique’s <strong>gain grew with scale</strong> (Figure 8).</li>
+<li>It also served as a data diagnostic tool. Tracing back the clipped tokens uncovered a preprocessing bug in the code data (license headers cut off midway with PR descriptions attached).</li>
+</ul><h2 id="6-data">6. Data</h2><ul>
+<li>Unique tokens increased by 36% over MAI-Base-1, and every token was processed by their own pipeline. The web knowledge cutoff is 2026-03.</li>
+<li>Quality classification, topic binning, web parsing, dedup and evaluation decontamination were improved, and embedding-based diversity sampling, which prioritizes novel data and reduces duplication, raised performance substantially.</li>
+<li>Vision: an encoder-free native VLM. The VLM corpus is 4.5T unique tokens and makes up 18% of the training mix including repetition (captioning, charts, grounding, spatial reasoning, medical, computer use, sheet music, etc.).</li>
+<li>The mix categories are code, web, PDF, STEM, books, math, vision-only and other. Per-category proportions and growth rates are in Figure 10.</li>
+<li>The web crawler honors robots.txt and meta tags, and excludes sources such as the USTR Notorious Markets list.</li>
+</ul><h2 id="7-points-worth-noting">7. Points worth noting</h2><ul>
+<li><strong>Training stability</strong>: activation gradient clipping (gain grows with scale, doubles as a data-bug detector), Muon, the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> sweep and the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi>λ</mi><mo>∝</mo><mn>1</mn><mi mathvariant="normal">/</mi><mtext>steps</mtext></mrow><annotation encoding="application/x-tex">\eta\lambda \propto 1/\text{steps}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord text"><span class="mord">steps</span></span></span></span></span> law are tools worth comparing against when looking at instability and rollbacks in large-scale pre-training.</li>
+<li><strong>Small-scale ablation design</strong>: source scaling, which matches the repetition count to the final run. It pinpoints one cause of small experiments reaching different conclusions from the big run.</li>
+<li><strong>MoE implementation</strong>: a multi-round scheme that is dropless yet has fixed memory, taking MFU from 24% to 35%.</li>
+</ul></div>
+<div class="lang-block lang-ko"><p>원문은 Microsoft AI의 13쪽 보고서 <a href="https://microsoft.ai/pdf/Frontier-Pre-training-at-Microsoft-AI.pdf?v=2">“Frontier Pre-training at Microsoft AI”</a>다. 그림 속 수식과 일부 표는 텍스트로 추출되지 않아, 빠진 곳은 “원문 그림 참고”로 표시했다.</p><p>관련 레슨: <a href="/study/llm/pretraining-and-scaling/">/study/llm/pretraining-and-scaling/</a> · <a href="/study/ml/optimizers/">/study/ml/optimizers/</a></p><h2 id="1-요약">1. 요약</h2><ul>
+<li>MAI-Base-2는 80B active / 2.8T total MoE다. 50T 토큰을 GB200 16k장으로 38일 동안 학습했고(2026-08–09), 보고서 시점에는 post-training 중이다.</li>
+<li>held-out BPB 4개(코드·QA·STEM·수학) 모두에서 비교한 1T+ 모델 가운데 가장 낮다.</li>
+<li>같은 BPB에 도달하는 데 드는 사전학습 FLOPs 기준으로 DeepSeek-V4-Pro-Base보다 4.2–12.3배, MAI-Base-1(6월)보다 6.3–12.7배 효율적이다.</li>
+<li>핵심은 세 가지다.
+<ol>
+<li>데이터 반복 횟수까지 맞춘 scaling ladder와 하이퍼파라미터 scaling law</li>
+<li>MoE·Muon 구현 개선과 activation gradient clipping</li>
+<li>데이터 확장(unique +36%)과 네이티브 비전</li>
+</ol>
+</li>
+<li>distillation 없이 organic 데이터만 썼다. 가중치를 Foundry를 통해 라이선스하기 위해 데이터 출처를 관리한 결과다.</li>
+</ul><h2 id="2-모델-스펙-비교">2. 모델 스펙 비교</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>MAI-Base-1</th>
+<th>MAI-Base-2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>active / total</td>
+<td>35B / 1T</td>
+<td>80B / 2.8T</td>
+</tr>
+<tr>
+<td>layers / hidden</td>
+<td>78 / 6656</td>
+<td>102 / 8704</td>
+</tr>
+<tr>
+<td>MoE 배치</td>
+<td>dense FFN과 MoE를 번갈아</td>
+<td>모든 층 MoE</td>
+</tr>
+<tr>
+<td>라우팅</td>
+<td>shared 0 + routed 8 / 512</td>
+<td>shared 1 + routed 7 / 512</td>
+</tr>
+<tr>
+<td>expert FFN / down proj</td>
+<td>10240 / 3072</td>
+<td>8704 / 4096</td>
+</tr>
+<tr>
+<td>attention (KV / Q head)</td>
+<td>global(6층마다) 8/80, local 8/80</td>
+<td>global(6층마다) 2/96, local 16/96</td>
+</tr>
+<tr>
+<td>임베딩</td>
+<td>tied</td>
+<td>untied</td>
+</tr>
+<tr>
+<td>학습 토큰</td>
+<td>30T</td>
+<td>50T</td>
+</tr>
+<tr>
+<td>optimizer</td>
+<td>AdamW</td>
+<td>Muon(임베딩 외 2D 파라미터) + AdamW</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>tensor-wise delayed scaling E4M3/E5M2</td>
+<td>MXFP8 E4M3</td>
+</tr>
+<tr>
+<td>gradient clipping</td>
+<td>global weight grad</td>
+<td>global weight grad + activation grad</td>
+</tr>
+<tr>
+<td>비전</td>
+<td>텍스트만</td>
+<td>네이티브 VLM(encoder-free)</td>
+</tr>
+</tbody>
+</table><ul>
+<li>학습 효율: 평균 MFU 21%(GB200 BF16 2.5 PFLOPS 기준, recompute·optimizer FLOPs 제외), goodput 89%.</li>
+<li>attention 행은 PDF 표가 깨져 추출되어 위치로 재구성했다. 원문 표를 확인하는 것이 좋다.</li>
+</ul><h2 id="3-held-out-bpb-낮을수록-좋음-figure-1">3. held-out BPB (낮을수록 좋음, Figure 1)</h2><table>
+<thead>
+<tr>
+<th>모델 (active/total)</th>
+<th>코드</th>
+<th>QA</th>
+<th>STEM</th>
+<th>수학</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAI-Base-1 (35B/1T)</td>
+<td>0.2401</td>
+<td>0.4440</td>
+<td>0.4026</td>
+<td>0.3939</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Pro-RL* (42B/1.02T)</td>
+<td>0.2446</td>
+<td>0.4513</td>
+<td>0.3975</td>
+<td>0.3803</td>
+</tr>
+<tr>
+<td>Qwen3.8* (95B/2.4T)</td>
+<td>0.2400</td>
+<td>0.4427</td>
+<td>0.3978</td>
+<td>0.3752</td>
+</tr>
+<tr>
+<td>DeepSeek-V4-Pro-Base (49B/1.6T)</td>
+<td>0.2370</td>
+<td>0.4351</td>
+<td>0.3968</td>
+<td>0.3862</td>
+</tr>
+<tr>
+<td>Kimi-K3* (104B/2.8T)</td>
+<td>0.2264</td>
+<td>0.4269</td>
+<td>0.3761</td>
+<td>0.3589</td>
+</tr>
+<tr>
+<td><strong>MAI-Base-2 (80B/2.8T)</strong></td>
+<td><strong>0.2203</strong></td>
+<td><strong>0.4162</strong></td>
+<td><strong>0.3653</strong></td>
+<td><strong>0.3561</strong></td>
+</tr>
+</tbody>
+</table><ul>
+<li>* 표시는 base가 공개되지 않아 post-trained 체크포인트로 잰 것이라 직접 비교에는 단서가 붙는다.</li>
+<li>평가셋: 코드는 Microsoft AI 내부 코드베이스, STEM·수학·QA는 오염을 막기 위해 외부 업체에 의뢰해 만든 셋이다. 학습 데이터와 decontamination을 했다.</li>
+<li>BPB(bits per byte)는 tokenizer에 무관하므로 tokenizer가 다른 모델끼리 비교할 때 쓴다.</li>
+</ul><h2 id="4-scaling-science-1">4. Scaling science</h2><h3 id="scaling-ladder-1">Scaling ladder</h3><ul>
+<li>층 수 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 하나로 구조 전체를 정한다. 예를 들어 hidden <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>256</mn><mn>3</mn></mfrac></mstyle><mi>L</mi></mrow><annotation encoding="application/x-tex">= \tfrac{256}{3} L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">256</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">L</span></span></span></span>, query head 수는 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span>을 16의 배수로 반올림한 값이다. ladder 이름은 L18, L24, …, L42다.</li>
+<li>토큰/active 파라미터 비(TPP)를 고정하고 크기를 키운다.</li>
+<li><strong>source scaling</strong>: 작은 run에서도 각 데이터셋이 최종 run과 같은 횟수만큼 반복되도록 unique 데이터를 줄인다.
+<ul>
+<li>예: 50T run에서 8번 반복되는 데이터셋이라면, 5T run은 그 데이터의 1/10만 써서 역시 8번 돈다.</li>
+<li>이것이 없으면 작은 규모 실험이 정규화가 약한 구조·하이퍼파라미터를 고르고, 그 선택이 큰 규모에서 과적합한다. 2.8T까지 안정적으로 키운 핵심으로 꼽힌다.</li>
+</ul>
+</li>
+<li>L18–L42 ladder fit으로 최종 성능을 정확히 예측했다(Figure 2).</li>
+</ul><h3 id="레시피-효율-측정-모델-크기와-연산량-분리">레시피 효율 측정: 모델 크기와 연산량 분리</h3><ul>
+<li>평가 4개마다 BPB 대 학습 FLOPs scaling law를 따로 fit한다. 그 fit으로 DeepSeek-V4-Pro-Base의 BPB에 도달하는 데 필요한 FLOPs를 추정해 실제 FLOPs와 비교한 것이 앞의 4.2–12.3배다.</li>
+<li>MAI-Base-2 최종점을 fit에 포함해서, 추정이 외삽이 아니라 내삽이 되게 했다.</li>
+</ul><h3 id="하이퍼파라미터-scaling-law">하이퍼파라미터 scaling law</h3><ul>
+<li>학습률 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi></mrow><annotation encoding="application/x-tex">\eta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span></span></span></span>와 weight decay <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span>에 대해 성능은 곱 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">\eta\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span></span></span></span>에 가장 민감하다. 그래서 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> 직사각 격자 대신 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> 격자로 sweep하고, 2D 이차함수 fit으로 최적점을 뽑는다.</li>
+<li>결과(Figure 4):</li>
+</ul><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>η</mi><mo>∗</mo></msup><msup><mi>λ</mi><mo>∗</mo></msup><mo>=</mo><mfrac><mn>17.04</mn><mtext>steps</mtext></mfrac></mrow><annotation encoding="application/x-tex">\eta^*\lambda^* = \frac{17.04}{\text{steps}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9331em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2019em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">steps</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">17.04</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><msup><mi>η</mi><mo>∗</mo></msup><mo>=</mo><mo>−</mo><mn>1.505</mn><mo>−</mo><mn>0.572</mn><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>steps</mtext><mo stretchy="false">)</mo><mo>+</mo><mn>0.174</mn><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>TPP</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log \eta^* = -1.505 - 0.572 \log(\text{steps}) + 0.174 \log(\text{TPP})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9331em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.505</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.572</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">steps</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.174</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord text"><span class="mord">TPP</span></span><span class="mclose">)</span></span></span></span></span><ul>
+<li>첫 식의 지수 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\approx -1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>은 decoupled weight decay의 시간 척도 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(\eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span>가 학습 길이의 고정 비율이어야 한다는 관점과 일치한다.</li>
+<li>둘째 식의 steps 지수 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\approx -0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4831em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.5</span></span></span></span>는 “batch를 2배로 하면 학습률은 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span>배”라는 경험칙과 일치한다.</li>
+<li>같은 방식으로 dropout scaling law도 유도했다(수식은 그림이라 추출되지 않음, 원문 7쪽).</li>
+<li>작은 규모에서 추정 → 중간 규모에서 기존 휴리스틱보다 일관되게 좋음을 확인 → MAI-Base-2 하이퍼파라미터를 이 법칙으로 정했다.</li>
+</ul><h2 id="5-모델인프라-co-design">5. 모델·인프라 co-design</h2><p>판단 지표는 <strong>efficiency gain(EG)</strong>, 즉 기준과 같은 loss에 도달하는 데 드는 연산의 비율이다. 현재 인프라 기준 벽시계 시간으로 잰 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>time</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{time}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">time</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>을 주로 보고, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>FLOPs</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{FLOPs}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">FLOPs</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>로 잠재력을 본다. FLOPs로는 이기는데 시간으로 지면 그곳이 인프라 투자 지점이다.</p><h3 id="moe-1">MoE</h3><ul>
+<li>모든 층 MoE는 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>FLOPs</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{FLOPs}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">FLOPs</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>에서는 늘 좋았지만, MAI-Base-1 때는 구현 비효율 때문에 격층 배치가 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>EG</mtext><mtext>time</mtext></msub></mrow><annotation encoding="application/x-tex">\text{EG}_\text{time}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">EG</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">time</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 최적이었다.</li>
+<li>원인은 두 가지다. 동적 라우팅의 메모리 단편화와 극단적 불균형에 대비한 메모리 점유, 그리고 expert가 잘고 많아질수록 커지는 per-expert 오버헤드다. 이를 고쳐 MoE 층 MFU가 24% → 35%가 되었다.</li>
+<li><strong>multi-round dropless MoE</strong>: expert를 그룹으로 묶고 고정된 per-expert 용량으로 dispatch → compute → collect 라운드를 돈다. 넘친 토큰은 추가 라운드로 처리하고, 같은 그룹 안의 남는 용량은 빌려 쓴다. 불균형과 무관하게 메모리가 고정되므로 단편화나 OOM이 없다. 용량은 평상시 1라운드로 끝나게 잡는다.
+<ul>
+<li>token drop은 성능을 떨어뜨렸다.</li>
+<li>통신은 첫 dispatch와 마지막 collect를 빼고 compute와 overlap되고, backward는 전부 overlap된다.</li>
+</ul>
+</li>
+<li>per-expert 오버헤드 감소: expert 그룹 단위 GEMM과 NVLink 전송 묶기, GPU에 상주하는 token metadata와 GPU 주도 all-to-all, symmetric memory로 NVLink 직접 교환, load-balancing loss를 층 전체에서 한 번에 reduce.</li>
+</ul><h3 id="muon-1">Muon</h3><ul>
+<li>AdamW보다 안정적이고 효율 이득이 크다.</li>
+<li>문제는 ZeRO 샤딩과의 충돌이다. Newton–Schulz 반복은 전체 행렬이 필요하다. 그래서 optimizer step에서 momentum을 재샤딩한다: FP32 shard → BF16 → all-to-all로 GPU마다 전체 행렬 몇 개씩을 소유 → symmetry-aware Newton–Schulz → all-to-all로 원래 샤딩으로 되돌림.</li>
+<li>여러 batch를 prefetch해 통신을 overlap하고, 재샤딩 metadata를 캐시하며, router처럼 작은 가중치는 복제한 뒤 all-gather한다.</li>
+<li>결과: Muon이 iteration 시간의 2.1%(165 ms)를 차지한다. 통신 병목 기준 이론 최소는 55 ms이고, 차이는 straggler·kernel dispatch·불균형·메모리 복사에서 온다.</li>
+</ul><h3 id="activation-gradient-clipping-1">Activation gradient clipping</h3><ul>
+<li>global weight gradient clipping은 일부 outlier 샘플 때문에 batch 전체의 gradient를 줄여 버린다. 네트워크 특정 위치의 activation gradient를 clip하면 outlier만 겨냥할 수 있다.</li>
+<li>Muon과 함께 쓰니 gradient norm 범위가 MAI-Base-1보다 훨씬 좁아졌고(Figure 7), loss 곡선도 전 구간에서 매끄러웠다(Figure 5).</li>
+<li>대부분의 변경은 규모와 무관하게 EG가 일정한데, 이 기법은 <strong>규모가 클수록 이득이 커졌다</strong>(Figure 8).</li>
+<li>데이터 진단 도구로도 쓰였다. clip된 토큰을 역추적해 코드 데이터 전처리 버그(라이선스 헤더가 중간에 잘리고 PR 본문이 붙어 있던 것)를 찾았다.</li>
+</ul><h2 id="6-데이터">6. 데이터</h2><ul>
+<li>unique 토큰이 MAI-Base-1 대비 36% 늘었고, 모든 토큰을 자체 파이프라인으로 처리했다. 웹 knowledge cutoff는 2026-03이다.</li>
+<li>품질 분류·토픽 binning·웹 파싱·dedup·평가 decontamination을 개선했고, embedding 기반 diversity sampling으로 새로운 데이터를 우선하고 중복을 줄여 성능이 크게 올랐다.</li>
+<li>비전: encoder-free 네이티브 VLM이다. VLM 코퍼스는 unique 4.5T이고, 반복을 포함한 학습 혼합의 18%를 차지한다(캡셔닝, 차트, grounding, 공간 추론, 의료, computer use, 악보 등).</li>
+<li>혼합 카테고리는 코드·웹·PDF·STEM·책·수학·비전 전용·기타다. 카테고리별 비율과 증가율은 그림 10에 있다.</li>
+<li>웹 크롤러는 robots.txt와 메타태그를 준수하고, USTR Notorious Markets 목록 등은 제외한다.</li>
+</ul><h2 id="7-눈여겨볼-점">7. 눈여겨볼 점</h2><ul>
+<li><strong>학습 안정성</strong>: activation gradient clipping(규모가 클수록 이득, 데이터 버그 탐지 겸용), Muon, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>η</mi><mo separator="true">,</mo><mi>η</mi><mi>λ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(\eta, \eta\lambda)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mclose">)</span></span></span></span> sweep과 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mi>λ</mi><mo>∝</mo><mn>1</mn><mi mathvariant="normal">/</mi><mtext>steps</mtext></mrow><annotation encoding="application/x-tex">\eta\lambda \propto 1/\text{steps}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">η</span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord text"><span class="mord">steps</span></span></span></span></span> 법칙은 대형 사전학습의 불안정·롤백 문제를 볼 때 비교해 볼 만한 도구다.</li>
+<li><strong>소규모 ablation 설계</strong>: 반복 횟수를 최종 run과 맞추는 source scaling. 작은 실험이 큰 run과 다른 결론을 내는 문제의 한 원인을 짚는다.</li>
+<li><strong>MoE 구현</strong>: dropless이면서 메모리가 고정되는 multi-round 방식으로 MFU 24% → 35%.</li>
+</ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>

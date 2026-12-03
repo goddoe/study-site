@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en" data-lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Five Post-training and Agent RL Papers (Sep–Oct 2026) · Study</title><meta name="description" content="Five post-training papers from autumn 2026: SFT restricted to the on-policy direction, self-retrospection distillation, a verbal critic for coding agents, a very long-horizon agent RL system, and learned context compaction."><link rel="icon" href="/study/favicon.svg" type="image/svg+xml"><script>
+      // Same rule as the blog: English is the default; only an explicit KO choice is applied.
+      try {
+        if (localStorage.getItem('lang') === 'ko') {
+          document.documentElement.dataset.lang = 'ko';
+          document.documentElement.lang = 'ko';
+        }
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.C_wPpVWp.css"></head> <body> <header class="site-header"> <div class="bar"> <p class="site-title"> <a href="/">Sungju Kim</a><span class="sub">/</span> <a href="/study/">Study</a> </p> <nav class="site-nav"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About</a> <a href="/">Blog</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+  document.querySelectorAll('.lang-switch button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lang = btn.dataset.lang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang;
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
+    });
+  });
+</script> </nav> </div> </header>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-10-13</div> <h1><span class="lang-ko">사후학습·Agent RL 논문 5편 (2026년 9–10월)</span><span class="lang-en">Five Post-training and Agent RL Papers (Sep–Oct 2026)</span></h1> <p class="summary"><span class="lang-ko">on-policy 방향으로 제한한 SFT, 자기 회고 증류, 코딩 agent용 verbal critic, 초장기 agent RL 시스템, 학습형 context 압축까지 2026년 가을 사후학습 논문 5편을 정리한다.</span><span class="lang-en">Five post-training papers from autumn 2026: SFT restricted to the on-policy direction, self-retrospection distillation, a verbal critic for coding agents, a very long-horizon agent RL system, and learned context compaction.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>A summary of five post-training and agent-RL papers released in September–October 2026. The numbers were checked against the arXiv originals (HTML and PDF). Items marked <strong>[Interpretation]</strong> are the reader’s interpretation, not claims made by the papers.</p><p>Related lessons: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="easy-mistakes-when-summarizing-these">Easy mistakes when summarizing these</h2><table>
+<thead>
+<tr>
+<th>Paper</th>
+<th>What to watch for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPSFT</td>
+<td>The reference point for the direction is the model before on-policy training, not “the SFT base.” In-domain it does not merely match GRPO, it beats GRPO. The OOD difference is small, 0.2–0.9pt</td>
+</tr>
+<tr>
+<td>SRD</td>
+<td>0% → 60.6% is <strong>training-time success</strong>, not an evaluation score. The 37–98% share of uniform-reward groups is under the single-domain code, dynamic-sampling-off condition. It is applied to all groups, not only zero-advantage ones, and is attached to OPSD and RLSD as well as GRPO</td>
+</tr>
+<tr>
+<td>Opera</td>
+<td>It is not “trajectories corrected by a teacher”: the student acts and the critic only diagnoses. +6.2%p is the number from the self-critique experiment (§5.3); the main DeepSWE gain is +8.9</td>
+</tr>
+<tr>
+<td>QwenGyre</td>
+<td>It is not “up to 5 branches” but up to 5 trajectories (leaf paths) per run. Timeouts are graded by the task’s grading rules, not by a judge</td>
+</tr>
+<tr>
+<td>AutoCompact</td>
+<td>The judge is GPT-5.5-Codex, and RL uses a 32K sequence limit</td>
+</tr>
+</tbody>
+</table><h2 id="1-opsft-the-on-policy-update-direction-is-what-generalizes">1. OPSFT: the on-policy update direction is what generalizes</h2><ul>
+<li>Shufan Shen et al., ICT CAS, UCAS, Meituan · <a href="https://arxiv.org/abs/2609.36659">arXiv 2609.36659</a> (2026-09-29) · “On-Policy Parameter Update Direction Underlies Generalization in LLM Post-Training”</li>
+<li><strong>In one line</strong>: if SFT updates are allowed <strong>only along the sign direction</strong> of the cumulative update of on-policy training (GRPO/OPD), SFT generalizes as well as on-policy training.</li>
+<li><strong>Method</strong>
+<ul>
+<li>Compute the direction <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mtext>sign</mtext><mo stretchy="false">(</mo><msub><mi>θ</mi><mtext>on</mtext></msub><mo>−</mo><msub><mi>θ</mi><mtext>base</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v = \text{sign}(\theta_\text{on} - \theta_\text{base})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">sign</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">on</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">base</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>, and discard the SFT gradient components whose sign is opposite, as well as those where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> (§3.2).</li>
+<li>After each optimizer step, if the cumulative displacement points the opposite way, restore it (to handle AdamW decay and momentum, App. A). FP32, default lr 1e-7.</li>
+</ul>
+</li>
+<li><strong>Results</strong>
+<ul>
+<li>Table 2 (DeepMath, AIME/HMMT average, direction from 50 GRPO steps): on Qwen3-4B, OPSFT 40.11 / GRPO 38.96 / SFT 34.22. On 8B, OPSFT 41.67 (8.9h) / GRPO 40.31 (19.3h).</li>
+<li>Table 1 (OOD average, 4B): OPSFT 74.11 / GRPO 73.95 / SFT 73.65 / base 73.43.</li>
+<li>Table 3 (further training after 100 GRPO steps, 4B): OPSFT goes 38.96 → 41.36, while SFT drops to 36.25. Only in-domain results are reported.</li>
+</ul>
+</li>
+<li><strong>[Interpretation]</strong> A candidate mechanism for preserving RL gains when doing SFT on successful trajectories after an RL checkpoint. However, experiments cover only single-turn math and code at 8B or below, with no agent experiments. Since it stores a sign per parameter and runs in FP32, the cost needs to be weighed for large MoEs.</li>
+</ul><h2 id="2-srd-self-retrospection-distillation">2. SRD: Self-Retrospection Distillation</h2><ul>
+<li>Haoxiang Zhang et al., Salesforce AI Research, UCSD, Texas A&#x26;M, Stanford · <a href="https://arxiv.org/abs/2610.08077">arXiv 2610.08077</a> (2026-10-06) · code <a href="https://github.com/SalesforceAIResearch/SRD">SalesforceAIResearch/SRD</a></li>
+<li><strong>In one line</strong>: an auxiliary loss that distills the hindsight gained from a finished trajectory into foresight (anticipated pitfalls, needed knowledge) that the same policy produces before acting. It provides a learning signal even when there is no reward variance within a group.</li>
+<li><strong>Method</strong>
+<ul>
+<li>Teacher = the same model conditioned on (the completed trajectory, the gold solution, error annotations from an LLM judge). Matched with a token-level generalized JSD.</li>
+<li>Add <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>⋅</mo><msub><mi>L</mi><mtext>SRD</mtext></msub></mrow><annotation encoding="application/x-tex">\lambda \cdot L_\text{SRD}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">SRD</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.01</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span></span></span></span>, a compromise value) on top of GRPO, OPSD or RLSD, applied to all groups. Successful trajectories become Knowledge supervision, failed ones Pitfall supervision.</li>
+</ul>
+</li>
+<li><strong>Results</strong>
+<ul>
+<li>Table 1, GRPO → +SRD: Qwen3.5-4B Math 46.22 → 56.25, Code 36.85 → 45.18, Search 48.29 → 56.34. 9B Math 55.06 → 64.61. Up to +24.2pp.</li>
+<li>The share of groups with uniform reward is 37–98% (code, dynamic sampling off). On 2B, RLVR training success is 0.0% vs. 60.6% for SRD.</li>
+</ul>
+</li>
+<li><strong>[Interpretation]</strong> A way to get signal on hard tasks where most groups end at 0/G. But since the teacher is conditioned on the gold solution, for terminal and coding agent tasks the key is designing it so reference solutions or test information do not leak.</li>
+</ul><h2 id="3-opera-a-verbal-critic-for-long-horizon-coding-agents">3. Opera: a verbal critic for long-horizon coding agents</h2><ul>
+<li>Kai Mei et al., Salesforce AI Research, Rutgers, Lehigh · <a href="https://arxiv.org/abs/2609.33987">arXiv 2609.33987</a> (2026-09-27) · “Opera: A Verbal Critic Framework for Long-horizon Coding Agents”</li>
+<li><strong>In one line</strong>: a test-time critic that decides for itself when to look (periodic and event triggers, with silence as an option), audits its evidence-based diagnoses before delivering them, and tracks them in notes until they are actually resolved.</li>
+<li><strong>Method</strong>: 9 typed operators across 5 stages (Search/View/Edit/Test/Submit). Finding notes track adherence (whether the instruction was followed) and resolution (whether the problem was solved) separately. The default critic is GPT-5.6-Sol (high).</li>
+<li><strong>Results</strong>
+<ul>
+<li>Table 1 (policy Qwen3.8-27B): TB-2.1 65.9 → 73.8, SWE-Pro subset 75.3 → 79.3, DeepSWE 32.4 → 41.3. Across 4 policies, up to +12.4 / +15.0 / +8.9pp.</li>
+<li>Table 3 (Qwen3.5-9B, SFT on 67 tasks, held-out SWE-Pro / TB-2.1 is OOD, Terminus-2 harness):</li>
+</ul>
+</li>
+</ul><table>
+<thead>
+<tr>
+<th>Training data</th>
+<th align="right">SWE-Pro</th>
+<th align="right">TB-2.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td align="right">28.7</td>
+<td align="right">23.6</td>
+</tr>
+<tr>
+<td>SFT on strong-teacher rollouts</td>
+<td align="right">39.5</td>
+<td align="right"><strong>7.9</strong></td>
+</tr>
+<tr>
+<td>SFT on student rollouts guided by Opera</td>
+<td align="right">38.9</td>
+<td align="right">25.8</td>
+</tr>
+</tbody>
+</table><ul>
+<li><strong>[Interpretation]</strong>
+<ul>
+<li>SFT on a strong teacher’s trajectories raises the in-distribution score, but the OOD evaluation in a different harness (TB-2.1) collapsed from 23.6 to 7.9. This is a direct warning for teacher-distillation approaches.</li>
+<li>Critic-guided rollouts can produce successful samples on hard tasks, usable for an SFT warm start or for diversifying groups.</li>
+</ul>
+</li>
+</ul><h2 id="4-qwengyre-an-elastic-rl-framework-for-very-long-horizon-agents">4. QwenGyre: an elastic RL framework for very long-horizon agents</h2><ul>
+<li>Weiqi Wang et al., Alibaba, USTC, Tsinghua · <a href="https://arxiv.org/abs/2609.33848">arXiv 2609.33848</a> (2026-09-27) · “QwenGyre: An Elastic RL Framework for Training xLong-Horizon Agents”</li>
+<li><strong>In one line</strong>: an RL system for rollouts lasting hours and about 1M tokens. It reallocates GPUs between rollout and training without interruption, and builds branching trajectories into a tree to eliminate redundant computation.</li>
+<li><strong>Method</strong>
+<ul>
+<li>Elastic Scheduler: role switching of elastic cells, RDMA transfer of the KV cache, streaming training (§4).</li>
+<li>Trajectory tree: only policy-generated tokens are trained, and shared prefixes are computed once via masking. Leaf paths are capped at 5 per run (prioritized main > main-summary > sub-agent > sub-agent-summary), and normalization is per run.</li>
+<li>Timeouts are also graded by the task’s grading rules. Evaluator failures are excluded from training if they still fail after retries (kept distinct from a valid score of 0), and image-pull failures are handled as a 0-score dummy.</li>
+<li>GSPO variant: token IS cap 5, sequence clip <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0.995</mn><mo separator="true">,</mo><mn>1.005</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0.995, 1.005]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.995</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.005</span><span class="mclose">]</span></span></span></span>, group size 16.</li>
+</ul>
+</li>
+<li><strong>Results</strong>: on NL2RepoBench, 52.48 → 58.54% in 48 steps, taking 75.42 hours (1.78× / 1.21× vs. Async 134.55h and Colocate 91.47h). A leaf cap of 5 scores about the same as no cap, with 74.8% of the fwd-bwd time.</li>
+<li><strong>[Interpretation]</strong> The rule of separating infrastructure and evaluator failures from a score of 0 and excluding them from training can be applied directly to agent RL with binary rewards in general. When training on summaries or sub-agent branches, per-run normalization is needed.</li>
+</ul><h2 id="5-autocompact-learning-when-to-compact-context">5. AutoCompact: learning when to compact context</h2><ul>
+<li>Xuan Zhang et al., SMU, NTU, Harvard · <a href="https://arxiv.org/abs/2610.02163">arXiv 2610.02163</a> (2026-10-01) · code <a href="https://github.com/AutoCompact/AutoCompact">AutoCompact/AutoCompact</a> · “AutoCompact: Learning When to Compact Context in Long-Horizon Coding Agents”</li>
+<li><strong>In one line</strong>: put a <code>compact()</code> action into the policy’s action space, and learn when to compact, what to keep and how to continue, via judge-corrected SFT → GRPO.</li>
+<li><strong>Method</strong>
+<ul>
+<li>SFT data: 379 SWE-rebench tasks. A judge (GPT-5.5-Codex) corrects the trigger, working state and continuation before execution, producing 1,052 trajectories.</li>
+<li>RL: GRPO on SWE-Gym, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">G = 8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>, up to 50 steps, 32K tokens, binary reward for passing the final tests (no compaction-specific reward). The trajectory is split into segments at every point where the context is rewritten, and the segments share the same advantage.</li>
+</ul>
+</li>
+<li><strong>Results</strong> (Qwen3-Coder-30B-A3B, SWE-bench Verified / PolyBench Verified): base 30.4 / 19.5, SFT 32.2 / 21.7, SFT → RL 39.6 / 24.5. Higher than baselines such as fixed 16K compaction (28.8 / 18.6). Most of the gain (+7.4) came from the RL stage.</li>
+<li><strong>[Interpretation]</strong> Sharing advantages across segments can be transplanted into other GRPO-style training. It is a candidate for replacing a harness that summarizes on a length trigger with learned compaction. However, one should keep in mind that training uses 32K while evaluation contexts can be much longer.</li>
+</ul></div>
+<div class="lang-block lang-ko"><p>2026년 9–10월에 나온 사후학습·agent RL 논문 5편을 정리한다. 숫자는 arXiv 원문(HTML·PDF)과 대조했다. <strong>[해석]</strong> 표시는 논문 주장이 아니라 읽은 사람의 해석이다.</p><p>관련 레슨: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="요약할-때-틀리기-쉬운-점">요약할 때 틀리기 쉬운 점</h2><table>
+<thead>
+<tr>
+<th>논문</th>
+<th>주의할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPSFT</td>
+<td>방향의 기준점은 “SFT base”가 아니라 on-policy 학습 전 모델이다. in-domain에서는 GRPO와 비슷한 수준이 아니라 GRPO를 넘는다. OOD 차이는 0.2–0.9pt로 작다</td>
+</tr>
+<tr>
+<td>SRD</td>
+<td>0% → 60.6%는 평가 점수가 아니라 <strong>학습 중 success</strong>다. 보상 균일 그룹 비율 37–98%는 코드 단일 도메인·dynamic sampling off 조건이다. 0-advantage 그룹만이 아니라 모든 그룹에 적용하며, GRPO 외에 OPSD·RLSD에도 붙인다</td>
+</tr>
+<tr>
+<td>Opera</td>
+<td>“teacher가 교정한 궤적”이 아니라 학생이 행동하고 critic은 진단만 한다. +6.2%p는 self-critique 실험(§5.3) 수치이고, 메인 DeepSWE 이득은 +8.9다</td>
+</tr>
+<tr>
+<td>QwenGyre</td>
+<td>“분기 최대 5개”가 아니라 실행당 trajectory(leaf 경로) 최대 5개다. timeout은 judge가 아니라 태스크 채점 규칙으로 채점한다</td>
+</tr>
+<tr>
+<td>AutoCompact</td>
+<td>judge는 GPT-5.5-Codex, RL은 32K 시퀀스 제한이다</td>
+</tr>
+</tbody>
+</table><h2 id="1-opsft-on-policy-업데이트-방향이-일반화를-만든다">1. OPSFT: on-policy 업데이트 방향이 일반화를 만든다</h2><ul>
+<li>Shufan Shen 외, 중국과학원 ICT·UCAS·Meituan · <a href="https://arxiv.org/abs/2609.36659">arXiv 2609.36659</a> (2026-09-29) · “On-Policy Parameter Update Direction Underlies Generalization in LLM Post-Training”</li>
+<li><strong>한 줄</strong>: SFT 업데이트를 on-policy 학습(GRPO/OPD) 누적 업데이트의 <strong>부호 방향으로만</strong> 허용하면 SFT도 on-policy 수준으로 일반화한다.</li>
+<li><strong>방법</strong>
+<ul>
+<li>방향 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mtext>sign</mtext><mo stretchy="false">(</mo><msub><mi>θ</mi><mtext>on</mtext></msub><mo>−</mo><msub><mi>θ</mi><mtext>base</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v = \text{sign}(\theta_\text{on} - \theta_\text{base})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">sign</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">on</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">base</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>를 구하고, SFT gradient 가운데 부호가 반대인 성분과 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v = 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>인 성분은 버린다(§3.2).</li>
+<li>optimizer step 뒤 누적 변위가 반대 방향이면 복원한다(AdamW decay·momentum 대응, App. A). FP32, 기본 lr 1e-7.</li>
+</ul>
+</li>
+<li><strong>결과</strong>
+<ul>
+<li>Table 2(DeepMath, AIME/HMMT 평균, 방향은 GRPO 50 step): Qwen3-4B에서 OPSFT 40.11 / GRPO 38.96 / SFT 34.22. 8B에서는 OPSFT 41.67(8.9h) / GRPO 40.31(19.3h).</li>
+<li>Table 1(OOD 평균, 4B): OPSFT 74.11 / GRPO 73.95 / SFT 73.65 / base 73.43.</li>
+<li>Table 3(GRPO 100 step 뒤 추가 학습, 4B): OPSFT는 38.96 → 41.36, SFT는 36.25로 하락. 단 in-domain만 보고했다.</li>
+</ul>
+</li>
+<li><strong>[해석]</strong> RL 체크포인트 뒤에 성공 trajectory로 SFT할 때 RL 이득을 보존하는 장치의 후보다. 다만 단일 턴 수학·코드, 8B 이하에서만 실험했고 agent 실험은 없다. 파라미터 단위로 부호를 저장하고 FP32로 돌리므로 대형 MoE에서는 비용을 따져 봐야 한다.</li>
+</ul><h2 id="2-srd-self-retrospection-distillation-1">2. SRD: Self-Retrospection Distillation</h2><ul>
+<li>Haoxiang Zhang 외, Salesforce AI Research·UCSD·Texas A&#x26;M·Stanford · <a href="https://arxiv.org/abs/2610.08077">arXiv 2610.08077</a> (2026-10-06) · 코드 <a href="https://github.com/SalesforceAIResearch/SRD">SalesforceAIResearch/SRD</a></li>
+<li><strong>한 줄</strong>: 끝난 trajectory에서 얻은 hindsight를, 같은 policy가 행동하기 전에 내놓는 foresight(예상 pitfall·필요한 knowledge)로 distill하는 보조 loss다. 그룹 안 보상 분산이 없어도 학습 신호가 있다.</li>
+<li><strong>방법</strong>
+<ul>
+<li>teacher = 같은 모델 + (완료된 trajectory, gold solution, LLM judge의 error annotation)을 조건으로 준 것. token 단위 generalized JSD로 맞춘다.</li>
+<li>GRPO·OPSD·RLSD 위에 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>⋅</mo><msub><mi>L</mi><mtext>SRD</mtext></msub></mrow><annotation encoding="application/x-tex">\lambda \cdot L_\text{SRD}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">SRD</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>(<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.01</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.01</span></span></span></span>, 절충값)를 더하고 모든 그룹에 적용한다. 성공 trajectory는 Knowledge, 실패 trajectory는 Pitfall supervision이 된다.</li>
+</ul>
+</li>
+<li><strong>결과</strong>
+<ul>
+<li>Table 1, GRPO → +SRD: Qwen3.5-4B Math 46.22 → 56.25, Code 36.85 → 45.18, Search 48.29 → 56.34. 9B Math 55.06 → 64.61. 최대 +24.2pp.</li>
+<li>보상이 균일한 그룹 비율은 37–98%(코드, dynamic sampling off). 2B에서는 RLVR 학습 success 0.0% 대 SRD 60.6%.</li>
+</ul>
+</li>
+<li><strong>[해석]</strong> 대부분의 그룹이 0/G로 끝나는 어려운 과제에서 신호를 주는 방법이다. 다만 teacher 조건에 gold solution이 들어가므로, 터미널·코딩 agent 과제에서는 정답 풀이나 테스트 정보가 새지 않도록 설계하는 것이 관건이다.</li>
+</ul><h2 id="3-opera-장기-코딩-agent를-위한-verbal-critic">3. Opera: 장기 코딩 agent를 위한 verbal critic</h2><ul>
+<li>Kai Mei 외, Salesforce AI Research·Rutgers·Lehigh · <a href="https://arxiv.org/abs/2609.33987">arXiv 2609.33987</a> (2026-09-27) · “Opera: A Verbal Critic Framework for Long-horizon Coding Agents”</li>
+<li><strong>한 줄</strong>: critic이 언제 볼지 스스로 정하고(주기·이벤트 트리거, 침묵도 선택지), 증거 기반 진단을 audit한 뒤 전달하며, 실제로 해결될 때까지 note로 추적하는 test-time critic이다.</li>
+<li><strong>방법</strong>: 5단계(Search/View/Edit/Test/Submit)에 걸친 typed operator 9개. finding note가 adherence(지시를 따랐는지)와 resolution(문제가 풀렸는지)을 따로 추적한다. 기본 critic은 GPT-5.6-Sol(high).</li>
+<li><strong>결과</strong>
+<ul>
+<li>Table 1(policy Qwen3.8-27B): TB-2.1 65.9 → 73.8, SWE-Pro subset 75.3 → 79.3, DeepSWE 32.4 → 41.3. policy 4종 기준 최대 +12.4 / +15.0 / +8.9pp.</li>
+<li>Table 3(Qwen3.5-9B, 67개 태스크로 SFT, held-out SWE-Pro / TB-2.1은 OOD, Terminus-2 harness):</li>
+</ul>
+</li>
+</ul><table>
+<thead>
+<tr>
+<th>학습 데이터</th>
+<th align="right">SWE-Pro</th>
+<th align="right">TB-2.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td align="right">28.7</td>
+<td align="right">23.6</td>
+</tr>
+<tr>
+<td>강한 teacher rollout으로 SFT</td>
+<td align="right">39.5</td>
+<td align="right"><strong>7.9</strong></td>
+</tr>
+<tr>
+<td>Opera가 안내한 학생 rollout으로 SFT</td>
+<td align="right">38.9</td>
+<td align="right">25.8</td>
+</tr>
+</tbody>
+</table><ul>
+<li><strong>[해석]</strong>
+<ul>
+<li>강한 teacher의 궤적으로 SFT하면 in-distribution 점수는 오르지만, 다른 harness의 OOD 평가(TB-2.1)는 23.6 → 7.9로 무너졌다. teacher distillation 계열에 대한 직접적인 경고다.</li>
+<li>critic이 안내한 rollout으로 어려운 태스크의 성공 샘플을 만들어 SFT warm-start나 그룹 다양화에 쓸 수 있다.</li>
+</ul>
+</li>
+</ul><h2 id="4-qwengyre-초장기-agent를-위한-elastic-rl-프레임워크">4. QwenGyre: 초장기 agent를 위한 elastic RL 프레임워크</h2><ul>
+<li>Weiqi Wang 외, Alibaba·USTC·Tsinghua · <a href="https://arxiv.org/abs/2609.33848">arXiv 2609.33848</a> (2026-09-27) · “QwenGyre: An Elastic RL Framework for Training xLong-Horizon Agents”</li>
+<li><strong>한 줄</strong>: 수 시간, 약 1M 토큰짜리 rollout을 위한 RL 시스템이다. GPU를 rollout과 학습 사이에서 끊김 없이 재배치하고, 분기하는 trajectory를 트리로 만들어 중복 계산을 없앤다.</li>
+<li><strong>방법</strong>
+<ul>
+<li>Elastic Scheduler: elastic cell의 역할 전환, KV cache의 RDMA 이전, streaming training(§4).</li>
+<li>trajectory tree: policy가 생성한 토큰만 학습하고 공유 prefix는 mask로 한 번만 계산한다. 실행당 leaf 경로를 최대 5개로 제한하며(main > main-summary > sub-agent > sub-agent-summary 순으로 우선), 실행 단위로 정규화한다.</li>
+<li>timeout도 태스크 채점 규칙으로 채점한다. 평가기 실패는 재시도한 뒤에도 실패하면 학습에서 제외하고(유효한 0점과 구분), image pull 실패는 0점 dummy로 처리한다.</li>
+<li>GSPO 변형: token IS 상한 5, sequence clip <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0.995</mn><mo separator="true">,</mo><mn>1.005</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0.995, 1.005]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.995</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.005</span><span class="mclose">]</span></span></span></span>, 그룹 크기 16.</li>
+</ul>
+</li>
+<li><strong>결과</strong>: NL2RepoBench 48 step에서 52.48 → 58.54%, 75.42시간(Async 134.55h, Colocate 91.47h 대비 1.78× / 1.21×). leaf 상한 5는 상한 없는 경우와 점수가 비슷하고 fwd-bwd 시간은 74.8%다.</li>
+<li><strong>[해석]</strong> 인프라·평가기 실패를 0점과 분리해 학습에서 제외하는 규칙은 binary 보상을 쓰는 agent RL 전반에 바로 적용할 수 있다. 요약이나 sub-agent 분기를 학습할 때는 실행 단위 정규화가 필요하다.</li>
+</ul><h2 id="5-autocompact-언제-context를-압축할지-배우기">5. AutoCompact: 언제 context를 압축할지 배우기</h2><ul>
+<li>Xuan Zhang 외, SMU·NTU·Harvard · <a href="https://arxiv.org/abs/2610.02163">arXiv 2610.02163</a> (2026-10-01) · 코드 <a href="https://github.com/AutoCompact/AutoCompact">AutoCompact/AutoCompact</a> · “AutoCompact: Learning When to Compact Context in Long-Horizon Coding Agents”</li>
+<li><strong>한 줄</strong>: <code>compact()</code> 행동을 policy의 행동 공간에 넣고, judge가 교정한 SFT → GRPO 순서로 언제 압축하고, 무엇을 남기고, 어떻게 이어갈지를 학습한다.</li>
+<li><strong>방법</strong>
+<ul>
+<li>SFT 데이터: SWE-rebench 379개 태스크. judge(GPT-5.5-Codex)가 trigger·working-state·continuation을 실행 전에 교정해 1,052개 trajectory를 만든다.</li>
+<li>RL: SWE-Gym에서 GRPO, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">G = 8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>, 최대 50 step, 32K 토큰, 최종 테스트 통과 여부의 binary 보상(압축 전용 보상 없음). context가 다시 쓰이는 지점마다 segment를 나누고, segment들은 같은 advantage를 공유한다.</li>
+</ul>
+</li>
+<li><strong>결과</strong>(Qwen3-Coder-30B-A3B, SWE-bench Verified / PolyBench Verified): base 30.4 / 19.5, SFT 32.2 / 21.7, SFT → RL 39.6 / 24.5. 고정 16K 압축(28.8 / 18.6) 등 baseline보다 높다. 이득의 대부분(+7.4)은 RL 단계에서 나왔다.</li>
+<li><strong>[해석]</strong> segment 간 advantage 공유는 다른 GRPO 계열 학습에도 이식할 수 있다. 길이 트리거로 요약하는 harness를 학습형 압축으로 바꿀 후보다. 다만 학습은 32K인데 평가 context는 훨씬 길 수 있다는 차이를 감안해야 한다.</li>
+</ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
+Sungju Kim · Study —
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>
