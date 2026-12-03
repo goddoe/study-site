@@ -31,42 +31,42 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>How to Scale Your Model: Inference (JAX scaling book)</td>
+<td><a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model: Inference</a> (JAX scaling book)</td>
 <td>How a single request flows from prefill to decode; batching, KV memory, parallelism</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Attention Is All You Need</td>
+<td><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></td>
 <td>The computation that is being optimized</td>
 </tr>
 <tr>
 <td>3</td>
-<td>CUDA C++ basics (NVIDIA)</td>
+<td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html">CUDA C++ basics</a> (NVIDIA)</td>
 <td>The shortest introduction to the CUDA execution model</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Programming Massively Parallel Processors (textbook)</td>
+<td><a href="https://shop.elsevier.com/books/programming-massively-parallel-processors/hwu/978-0-443-43900-1">Programming Massively Parallel Processors</a> (textbook)</td>
 <td>GPU programming, memory, kernel design</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Roofline (CACM 2008)</td>
+<td><a href="https://users.cs.duke.edu/~lkw34/papers/roofline-cacm2008.pdf">Roofline</a> (CACM 2008)</td>
 <td>The compute / bandwidth / arithmetic-intensity model</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Transformer Inference Arithmetic (kipply)</td>
+<td><a href="https://kipply.github.io/blog/transformer-inference-arithmetic/">Transformer Inference Arithmetic</a> (kipply)</td>
 <td>Computing FLOPs, parameter bytes, KV bytes and communication volume</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Efficiently Scaling Transformer Inference (MLSys 23)</td>
+<td><a href="https://proceedings.mlsys.org/paper_files/paper/2023/file/c4be71ab8d24cdfb45e3d06dbfca2780-Paper-mlsys2023.pdf">Efficiently Scaling Transformer Inference</a> (MLSys 23)</td>
 <td>Latency, memory and parallelism costs of large-model inference</td>
 </tr>
 <tr>
 <td>8</td>
-<td>Etalon</td>
+<td><a href="https://arxiv.org/abs/2407.07000">Etalon</a></td>
 <td>TTFT, TPOT, goodput and latency-SLO metrics</td>
 </tr>
 </tbody>
@@ -82,37 +82,37 @@
 <tr>
 <td>1. GPU fundamentals</td>
 <td>CUDA model, Hopper/Blackwell tuning guides, PTX/SASS</td>
-<td>CUDA Programming Guide, Blackwell Tuning Guide</td>
+<td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">CUDA Programming Guide</a>, <a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/">Blackwell Tuning Guide</a></td>
 </tr>
 <tr>
 <td>2. Kernel optimization</td>
 <td>transpose, reduction, scan, online softmax, matmul, tensor cores and low precision, attention, sampling, megakernels</td>
-<td>siboehm CUDA matmul, tcgen05 for dummies, FlashAttention 1–4, FlashInfer, DeepGEMM</td>
+<td><a href="https://siboehm.com/articles/22/CUDA-MMM">siboehm CUDA matmul</a>, <a href="https://gau-nernst.github.io/tcgen05/">tcgen05 for dummies</a>, <a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> <a href="https://arxiv.org/abs/2307.08691">2</a> <a href="https://arxiv.org/abs/2407.08608">3</a> <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/ae8b0b5838ba510daff1198474e7b984-Paper-Conference.pdf">4</a>, <a href="https://proceedings.mlsys.org/paper_files/paper/2025/hash/dbf02b21d77409a2db30e56866a8ab3a-Abstract-Conference.html">FlashInfer</a>, <a href="https://github.com/deepseek-ai/DeepGEMM">DeepGEMM</a></td>
 </tr>
 <tr>
 <td>3. Programming models and profiling</td>
-<td>Triton, CUTLASS/CuTe/CUDA Tile, ThunderKittens and Helion, AMD and TPU, Nsight, correctness checking</td>
-<td>Triton tutorials, CuTe GEMM tutorial, Nsight Compute</td>
+<td><a href="https://github.com/triton-lang/triton">Triton</a>, CUTLASS/CuTe/CUDA Tile, <a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/05dc08730e32441edff52b0fa6caab5f-Paper-Conference.pdf">ThunderKittens</a> and <a href="https://github.com/pytorch/helion">Helion</a>, AMD and TPU, Nsight, correctness checking</td>
+<td><a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Triton tutorials</a>, <a href="https://docs.nvidia.com/cutlass/latest/media/docs/cpp/cute/0x_gemm_tutorial.html">CuTe GEMM tutorial</a>, <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute</a></td>
 </tr>
 <tr>
 <td>4. Inference engines</td>
-<td>continuous batching, KV cache (GQA, MLA, KV quantization), quantization (GPTQ, AWQ, NVFP4), speculative decoding (Medusa, EAGLE-3), structured decoding, long context</td>
-<td>Orca, vLLM (PagedAttention), Sarathi-Serve, SGLang</td>
+<td>continuous batching, KV cache (GQA, MLA, KV quantization), quantization (<a href="https://arxiv.org/abs/2210.17323">GPTQ</a>, <a href="https://proceedings.mlsys.org/paper_files/paper/2024/file/42a452cbafa9dd64e9ba4aa95cc1ef21-Paper-Conference.pdf">AWQ</a>, <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">NVFP4</a>), speculative decoding (<a href="https://arxiv.org/abs/2401.10774">Medusa</a>, <a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/c7b5a35ea98b62512a869c19ea7b03cb-Abstract-Conference.html">EAGLE-3</a>), structured decoding, long context</td>
+<td><a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca</a>, <a href="https://arxiv.org/abs/2309.06180">vLLM (PagedAttention)</a>, <a href="https://www.usenix.org/system/files/osdi24-agrawal.pdf">Sarathi-Serve</a>, <a href="https://arxiv.org/abs/2312.07104">SGLang</a></td>
 </tr>
 <tr>
 <td>5. Distributed inference</td>
-<td>TP and NCCL, MoE serving (DeepEP, EPLB), prefill/decode disaggregation (DistServe, Mooncake, Dynamo), production systems, serving benchmarks</td>
-<td>DeepSeek-V3, DistServe, llm-d</td>
+<td>TP and NCCL, MoE serving (<a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a>, <a href="https://github.com/deepseek-ai/EPLB">EPLB</a>), prefill/decode disaggregation (<a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://www.usenix.org/conference/fast25/presentation/qin">Mooncake</a>, <a href="https://github.com/ai-dynamo/dynamo">Dynamo</a>), production systems, serving benchmarks</td>
+<td><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a>, <a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://github.com/llm-d/llm-d">llm-d</a></td>
 </tr>
 <tr>
 <td>6. Latest hardware</td>
 <td>NVIDIA (Hopper, Blackwell, Rubin), AMD CDNA4, TPU Ironwood, Trainium</td>
-<td>Blackwell microbenchmark papers</td>
+<td><a href="https://arxiv.org/abs/2501.12084">Hopper</a> and <a href="https://doi.org/10.1109/ipdps65963.2026.00087">Blackwell</a> microbenchmark papers</td>
 </tr>
 <tr>
 <td>Frontier</td>
-<td>Evaluating AI-generated kernels (KernelBench, SOL-ExecBench, KernelGuard), watchlist</td>
-<td>A fast-moving area</td>
+<td>Evaluating AI-generated kernels (<a href="https://proceedings.mlr.press/v267/ouyang25a.html">KernelBench</a>, <a href="https://github.com/nvidia/sol-execbench">SOL-ExecBench</a>, <a href="https://github.com/gpu-mode/kernelguard">KernelGuard</a>), watchlist</td>
+<td>A fast-moving area; see the <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">original list</a></td>
 </tr>
 </tbody>
 </table><h2 id="4-reading-by-topic">4. Reading by topic</h2><p>Rather than reading the list from start to finish, it is more efficient to pick a topic you care about and read a few items together.</p><table>
@@ -126,42 +126,42 @@
 <tbody>
 <tr>
 <td>Latest GPU generation</td>
-<td>Blackwell Tuning Guide, tcgen05 for dummies, Blackwell microbenchmark</td>
+<td><a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/">Blackwell Tuning Guide</a>, <a href="https://gau-nernst.github.io/tcgen05/">tcgen05 for dummies</a>, <a href="https://doi.org/10.1109/ipdps65963.2026.00087">Blackwell microbenchmark</a></td>
 <td>Tensor-core instructions and measured characteristics of the Blackwell generation, such as the B200</td>
 </tr>
 <tr>
 <td>MoE serving</td>
-<td>DeepSeek-V3, DeepEP, EPLB, MegaScale-Infer</td>
+<td><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a>, <a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a>, <a href="https://github.com/deepseek-ai/EPLB">EPLB</a>, <a href="https://arxiv.org/abs/2504.02263">MegaScale-Infer</a></td>
 <td>All-to-all communication and load balancing in expert parallelism</td>
 </tr>
 <tr>
 <td>Low-precision serving</td>
-<td>OCP FP8, Transformer Engine, NVFP4</td>
+<td><a href="https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf">OCP FP8</a>, <a href="https://github.com/NVIDIA/TransformerEngine">Transformer Engine</a>, <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">NVFP4</a></td>
 <td>FP8/FP4 formats and scaling schemes</td>
 </tr>
 <tr>
 <td>RL and numerical determinism</td>
-<td>Defeating Nondeterminism in LLM Inference (Thinking Machines)</td>
+<td><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/">Defeating Nondeterminism in LLM Inference</a> (Thinking Machines)</td>
 <td>The reduction order changes with batch size, so the training engine and the rollout engine assign different probabilities. See the <a href="/study/notes/rl-stability-training-inference-mismatch/">RL stability note</a></td>
 </tr>
 <tr>
 <td>Speculative decoding</td>
-<td>The speculative decoding section of chapter 4, Speculative Decoding: Performance or Illusion?</td>
+<td>The speculative decoding section of chapter 4, <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/554e056fe2b6d9fd27ffcd3367ae1267-Paper-Conference.pdf">Speculative Decoding: Performance or Illusion?</a></td>
 <td>Grounds for judging the speedup from measurements on real engines across batch sizes</td>
 </tr>
 <tr>
 <td>Scheduling long requests</td>
-<td>DistServe, Sarathi-Serve, Etalon</td>
+<td><a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://www.usenix.org/system/files/osdi24-agrawal.pdf">Sarathi-Serve</a>, <a href="https://arxiv.org/abs/2407.07000">Etalon</a></td>
 <td>Long prefills blocking other requests’ decode, and how the metrics are defined</td>
 </tr>
 <tr>
 <td>Graders and reward hacking</td>
-<td>Anatomy of a Reward Hack, KernelGuard, Measuring the Checker</td>
+<td><a href="https://www.gpumode.com/news/reward-hacking-nvfp4">Anatomy of a Reward Hack</a>, <a href="https://github.com/gpu-mode/kernelguard">KernelGuard</a>, <a href="https://arxiv.org/abs/2609.22220">Measuring the Checker</a></td>
 <td>If a grader measures correctness and performance separately, reward hacks appear. It is the same problem as designing an RL verifier</td>
 </tr>
 </tbody>
 </table><h2 id="5-notes">5. Notes</h2><ul>
-<li>“Strata” (OSDI 26, a paper on hierarchical context caching) in the chapter 4 KV cache systems section may be a separate project that only shares its name with the local MoE inference engine covered in the <a href="/study/notes/strata-local-moe-inference/">Strata note</a>. I have not checked.</li>
+<li>“<a href="https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang">Strata</a>” (OSDI 26, a paper on hierarchical context caching) in the chapter 4 KV cache systems section may be a separate project that only shares its name with the local MoE inference engine covered in the <a href="/study/notes/strata-local-moe-inference/">Strata note</a>. I have not checked.</li>
 </ul></div>
 <div class="lang-block lang-ko"><p>LLM inference 최적화와 GPU 성능 엔지니어링을 공부하기 위한 자료 모음이다. 뼈대는 큐레이션 목록 <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">wafer-ai/gpu-perf-engineering-resources</a>이고, 여기에 읽는 순서와 주제별 묶음을 정리했다.</p><p>관련 레슨: <a href="/study/llm/inference/">/study/llm/inference/</a> · 관련 노트: <a href="/study/notes/strata-local-moe-inference/">Strata: 큰 MoE를 개인 PC에서 돌리는 추론 엔진</a></p><p>심화 레슨(추론 트랙): <a href="/study/infer/roofline/">roofline과 지표</a> · <a href="/study/infer/attention-kernels/">attention kernel</a> · <a href="/study/infer/kv-cache/">KV cache 관리</a> · <a href="/study/infer/batching-scheduling/">배칭과 스케줄링</a> · <a href="/study/infer/quantization/">양자화</a> · <a href="/study/infer/speculative-decoding/">speculative decoding</a> · <a href="/study/infer/parallelism-moe/">병렬화와 MoE</a> · <a href="/study/infer/long-context/">긴 문맥 서빙</a> · <a href="/study/infer/inference-for-rl/">RL을 위한 추론</a></p><h2 id="1-목록의-성격">1. 목록의 성격</h2><ul>
 <li>AI kernel 회사 Wafer가 관리하는 MIT 라이선스 목록이다. 범위는 inference만이고, 학습 자료는 같은 원리가 inference에도 쓰일 때만 넣는다.</li>
@@ -178,42 +178,42 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>How to Scale Your Model: Inference (JAX scaling book)</td>
+<td><a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model: Inference</a> (JAX scaling book)</td>
 <td>요청 하나가 prefill → decode로 가는 흐름, batching·KV 메모리·병렬화</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Attention Is All You Need</td>
+<td><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></td>
 <td>최적화 대상이 되는 계산</td>
 </tr>
 <tr>
 <td>3</td>
-<td>CUDA C++ basics (NVIDIA)</td>
+<td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html">CUDA C++ basics</a> (NVIDIA)</td>
 <td>CUDA 실행 모델의 최단 입문</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Programming Massively Parallel Processors (교재)</td>
+<td><a href="https://shop.elsevier.com/books/programming-massively-parallel-processors/hwu/978-0-443-43900-1">Programming Massively Parallel Processors</a> (교재)</td>
 <td>GPU 프로그래밍·메모리·kernel 설계</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Roofline (CACM 2008)</td>
+<td><a href="https://users.cs.duke.edu/~lkw34/papers/roofline-cacm2008.pdf">Roofline</a> (CACM 2008)</td>
 <td>compute·대역폭·arithmetic intensity 모델</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Transformer Inference Arithmetic (kipply)</td>
+<td><a href="https://kipply.github.io/blog/transformer-inference-arithmetic/">Transformer Inference Arithmetic</a> (kipply)</td>
 <td>FLOPs·파라미터 bytes·KV bytes·통신량 계산</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Efficiently Scaling Transformer Inference (MLSys 23)</td>
+<td><a href="https://proceedings.mlsys.org/paper_files/paper/2023/file/c4be71ab8d24cdfb45e3d06dbfca2780-Paper-mlsys2023.pdf">Efficiently Scaling Transformer Inference</a> (MLSys 23)</td>
 <td>큰 모델 inference의 latency·메모리·병렬화 비용</td>
 </tr>
 <tr>
 <td>8</td>
-<td>Etalon</td>
+<td><a href="https://arxiv.org/abs/2407.07000">Etalon</a></td>
 <td>TTFT·TPOT·goodput·latency SLO 지표</td>
 </tr>
 </tbody>
@@ -229,37 +229,37 @@
 <tr>
 <td>1. GPU 기초</td>
 <td>CUDA 모델, Hopper·Blackwell tuning guide, PTX·SASS</td>
-<td>CUDA Programming Guide, Blackwell Tuning Guide</td>
+<td><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">CUDA Programming Guide</a>, <a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/">Blackwell Tuning Guide</a></td>
 </tr>
 <tr>
 <td>2. Kernel 최적화</td>
 <td>transpose·reduction·scan·online softmax, matmul, tensor core·저정밀, attention, sampling, megakernel</td>
-<td>siboehm CUDA matmul, tcgen05 for dummies, FlashAttention 1–4, FlashInfer, DeepGEMM</td>
+<td><a href="https://siboehm.com/articles/22/CUDA-MMM">siboehm CUDA matmul</a>, <a href="https://gau-nernst.github.io/tcgen05/">tcgen05 for dummies</a>, <a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> <a href="https://arxiv.org/abs/2307.08691">2</a> <a href="https://arxiv.org/abs/2407.08608">3</a> <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/ae8b0b5838ba510daff1198474e7b984-Paper-Conference.pdf">4</a>, <a href="https://proceedings.mlsys.org/paper_files/paper/2025/hash/dbf02b21d77409a2db30e56866a8ab3a-Abstract-Conference.html">FlashInfer</a>, <a href="https://github.com/deepseek-ai/DeepGEMM">DeepGEMM</a></td>
 </tr>
 <tr>
 <td>3. 프로그래밍 모델·프로파일링</td>
-<td>Triton, CUTLASS/CuTe/CUDA Tile, ThunderKittens·Helion, AMD·TPU, Nsight, 정합성 검증</td>
-<td>Triton tutorials, CuTe GEMM tutorial, Nsight Compute</td>
+<td><a href="https://github.com/triton-lang/triton">Triton</a>, CUTLASS/CuTe/CUDA Tile, <a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/05dc08730e32441edff52b0fa6caab5f-Paper-Conference.pdf">ThunderKittens</a>·<a href="https://github.com/pytorch/helion">Helion</a>, AMD·TPU, Nsight, 정합성 검증</td>
+<td><a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Triton tutorials</a>, <a href="https://docs.nvidia.com/cutlass/latest/media/docs/cpp/cute/0x_gemm_tutorial.html">CuTe GEMM tutorial</a>, <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute</a></td>
 </tr>
 <tr>
 <td>4. Inference 엔진</td>
-<td>continuous batching, KV cache(GQA·MLA·KV 양자화), 양자화(GPTQ·AWQ·NVFP4), speculative decoding(Medusa·EAGLE-3), structured decoding, long context</td>
-<td>Orca, vLLM(PagedAttention), Sarathi-Serve, SGLang</td>
+<td>continuous batching, KV cache(GQA·MLA·KV 양자화), 양자화(<a href="https://arxiv.org/abs/2210.17323">GPTQ</a>·<a href="https://proceedings.mlsys.org/paper_files/paper/2024/file/42a452cbafa9dd64e9ba4aa95cc1ef21-Paper-Conference.pdf">AWQ</a>·<a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">NVFP4</a>), speculative decoding(<a href="https://arxiv.org/abs/2401.10774">Medusa</a>·<a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/c7b5a35ea98b62512a869c19ea7b03cb-Abstract-Conference.html">EAGLE-3</a>), structured decoding, long context</td>
+<td><a href="https://www.usenix.org/conference/osdi22/presentation/yu">Orca</a>, <a href="https://arxiv.org/abs/2309.06180">vLLM (PagedAttention)</a>, <a href="https://www.usenix.org/system/files/osdi24-agrawal.pdf">Sarathi-Serve</a>, <a href="https://arxiv.org/abs/2312.07104">SGLang</a></td>
 </tr>
 <tr>
 <td>5. 분산 inference</td>
-<td>TP·NCCL, MoE serving(DeepEP·EPLB), prefill/decode 분리(DistServe·Mooncake·Dynamo), 운영 시스템, 서빙 벤치</td>
-<td>DeepSeek-V3, DistServe, llm-d</td>
+<td>TP·NCCL, MoE serving(<a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a>·<a href="https://github.com/deepseek-ai/EPLB">EPLB</a>), prefill/decode 분리(<a href="https://arxiv.org/abs/2401.09670">DistServe</a>·<a href="https://www.usenix.org/conference/fast25/presentation/qin">Mooncake</a>·<a href="https://github.com/ai-dynamo/dynamo">Dynamo</a>), 운영 시스템, 서빙 벤치</td>
+<td><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a>, <a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://github.com/llm-d/llm-d">llm-d</a></td>
 </tr>
 <tr>
 <td>6. 최신 하드웨어</td>
 <td>NVIDIA(Hopper·Blackwell·Rubin), AMD CDNA4, TPU Ironwood, Trainium</td>
-<td>Blackwell microbenchmark 논문</td>
+<td><a href="https://arxiv.org/abs/2501.12084">Hopper</a>·<a href="https://doi.org/10.1109/ipdps65963.2026.00087">Blackwell</a> microbenchmark 논문</td>
 </tr>
 <tr>
 <td>Frontier</td>
-<td>AI가 만든 kernel 평가(KernelBench·SOL-ExecBench·KernelGuard), watchlist</td>
-<td>빨리 바뀌는 영역</td>
+<td>AI가 만든 kernel 평가(<a href="https://proceedings.mlr.press/v267/ouyang25a.html">KernelBench</a>·<a href="https://github.com/nvidia/sol-execbench">SOL-ExecBench</a>·<a href="https://github.com/gpu-mode/kernelguard">KernelGuard</a>), watchlist</td>
+<td>빨리 바뀌는 영역. <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">원 목록</a> 참고</td>
 </tr>
 </tbody>
 </table><h2 id="4-주제별로-묶어-읽기">4. 주제별로 묶어 읽기</h2><p>목록을 처음부터 끝까지 읽기보다 관심 주제에 맞춰 몇 항목을 묶어 보는 편이 효율적이다.</p><table>
@@ -273,42 +273,42 @@
 <tbody>
 <tr>
 <td>최신 GPU 세대</td>
-<td>Blackwell Tuning Guide, tcgen05 for dummies, Blackwell microbenchmark</td>
+<td><a href="https://docs.nvidia.com/cuda/blackwell-tuning-guide/">Blackwell Tuning Guide</a>, <a href="https://gau-nernst.github.io/tcgen05/">tcgen05 for dummies</a>, <a href="https://doi.org/10.1109/ipdps65963.2026.00087">Blackwell microbenchmark</a></td>
 <td>B200 같은 Blackwell 세대의 tensor core 명령과 실측 특성</td>
 </tr>
 <tr>
 <td>MoE 서빙</td>
-<td>DeepSeek-V3, DeepEP, EPLB, MegaScale-Infer</td>
+<td><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a>, <a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a>, <a href="https://github.com/deepseek-ai/EPLB">EPLB</a>, <a href="https://arxiv.org/abs/2504.02263">MegaScale-Infer</a></td>
 <td>expert parallelism의 all-to-all 통신과 부하 균형</td>
 </tr>
 <tr>
 <td>저정밀 서빙</td>
-<td>OCP FP8, Transformer Engine, NVFP4</td>
+<td><a href="https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf">OCP FP8</a>, <a href="https://github.com/NVIDIA/TransformerEngine">Transformer Engine</a>, <a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">NVFP4</a></td>
 <td>FP8·FP4 형식과 scaling 방식</td>
 </tr>
 <tr>
 <td>RL과 수치 결정성</td>
-<td>Defeating Nondeterminism in LLM Inference (Thinking Machines)</td>
+<td><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/">Defeating Nondeterminism in LLM Inference</a> (Thinking Machines)</td>
 <td>batch 크기에 따라 reduction 순서가 바뀌어 학습 엔진과 rollout 엔진의 확률이 달라지는 문제. <a href="/study/notes/rl-stability-training-inference-mismatch/">RL 안정성 노트</a> 참고</td>
 </tr>
 <tr>
 <td>Speculative decoding</td>
-<td>4장의 speculative decoding 절, Speculative Decoding: Performance or Illusion?</td>
+<td>4장의 speculative decoding 절, <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/554e056fe2b6d9fd27ffcd3367ae1267-Paper-Conference.pdf">Speculative Decoding: Performance or Illusion?</a></td>
 <td>실제 엔진·batch 크기별 측정으로 속도 이득을 판단하는 근거</td>
 </tr>
 <tr>
 <td>긴 요청의 스케줄링</td>
-<td>DistServe, Sarathi-Serve, Etalon</td>
+<td><a href="https://arxiv.org/abs/2401.09670">DistServe</a>, <a href="https://www.usenix.org/system/files/osdi24-agrawal.pdf">Sarathi-Serve</a>, <a href="https://arxiv.org/abs/2407.07000">Etalon</a></td>
 <td>긴 prefill이 다른 요청의 decode를 막는 문제와 지표 정의</td>
 </tr>
 <tr>
 <td>채점기와 reward hacking</td>
-<td>Anatomy of a Reward Hack, KernelGuard, Measuring the Checker</td>
+<td><a href="https://www.gpumode.com/news/reward-hacking-nvfp4">Anatomy of a Reward Hack</a>, <a href="https://github.com/gpu-mode/kernelguard">KernelGuard</a>, <a href="https://arxiv.org/abs/2609.22220">Measuring the Checker</a></td>
 <td>채점기가 정합성과 성능을 따로 재면 reward hack이 생긴다. RL verifier 설계와 같은 문제다</td>
 </tr>
 </tbody>
 </table><h2 id="5-메모">5. 메모</h2><ul>
-<li>4장 KV cache systems에 나오는 “Strata”(OSDI 26, 계층형 context caching 논문)는 <a href="/study/notes/strata-local-moe-inference/">Strata 노트</a>에서 다룬 로컬 MoE 추론 엔진과 이름만 같은 별개 프로젝트일 수 있다. 확인하지는 않았다.</li>
+<li>4장 KV cache systems에 나오는 “<a href="https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang">Strata</a>”(OSDI 26, 계층형 context caching 논문)는 <a href="/study/notes/strata-local-moe-inference/">Strata 노트</a>에서 다룬 로컬 MoE 추론 엔진과 이름만 같은 별개 프로젝트일 수 있다. 확인하지는 않았다.</li>
 </ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
 Sungju Kim · Study —
 <span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>
