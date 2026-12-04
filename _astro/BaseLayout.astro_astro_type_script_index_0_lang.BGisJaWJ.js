@@ -1,0 +1,1 @@
+import{i as a,p as i}from"./progress.B-JAaOB-.js";a();document.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="/"||t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;const n=document.querySelector(".study-search input");n&&(e.preventDefault(),n.focus())});window.addEventListener("langchange",()=>i());

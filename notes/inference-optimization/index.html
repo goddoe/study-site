@@ -6,7 +6,10 @@
           document.documentElement.lang = 'ko';
         }
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.Kjh9Bj_6.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+      try {
+        if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
+      } catch (e) {}
+    </script><link rel="stylesheet" href="/study/_astro/about.MxOCpFk_.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -311,4 +314,4 @@
 <li>4장 KV cache systems에 나오는 “<a href="https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang">Strata</a>”(OSDI 26, 계층형 context caching 논문)는 <a href="/study/notes/strata-local-moe-inference/">Strata 노트</a>에서 다룬 로컬 MoE 추론 엔진과 이름만 같은 별개 프로젝트일 수 있다. 확인하지는 않았다.</li>
 </ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
 Sungju Kim · Study —
-<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.Dn1J-h91.js"></script> </body> </html>
+<span class="lang-en">every code block runs in your browser (Pyodide · NumPy).</span> <span class="lang-ko">모든 코드 블록은 브라우저에서 실행됩니다 (Pyodide · NumPy).</span> </div> </footer> <script type="module" src="/study/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BGisJaWJ.js"></script> </body> </html>
