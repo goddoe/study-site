@@ -30,7 +30,7 @@
 </tr>
 <tr>
 <td>RAM</td>
-<td>All experts (Qwen3.8-Flash-Next has 24,576, using 10 per token). Experts that are not on the GPU are computed by the CPU straight from RAM (AVX-512/AVX2), concurrently with the GPU</td>
+<td>All experts (Qwen3.8-Flash-Next has 512 experts in each of its 48 layers, 24,576 in total, and routes 10 of the 512 in each layer per token). Experts that are not on the GPU are computed by the CPU straight from RAM (AVX-512/AVX2), concurrently with the GPU</td>
 </tr>
 <tr>
 <td>SSD</td>
@@ -39,7 +39,7 @@
 </tbody>
 </table><ul>
 <li>Each extra 1GB of VRAM lets about 700 more experts live on the GPU. That is why “more VRAM beats a faster GPU.”</li>
-<li>Speculative decoding: the model’s own MTP layer drafts up to 3 tokens, and a single verification pass accepts 2.4–3.2 tokens on average, for a 1.6–1.8× speedup. For answers that repeat earlier content, such as code edits, prompt lookup drafts up to 5 tokens (code edits get 6–11% faster).</li>
+<li>Speculative decoding: the model’s own MTP layer drafts up to 3 tokens, and one verification pass over all 48 layers yields 2.4–3.2 tokens on average, for a 1.6–1.8× speedup. The repo reports tokens per pass, which counts the token the verification pass produces itself on top of the accepted drafts (so it can exceed 3). For answers that repeat earlier content, such as code edits, prompt lookup drafts up to 5 tokens (code edits get 6–11% faster).</li>
 <li>Long inputs are read in 8,192-token chunks, with the next layer’s experts sent ahead over PCIe. Prefill on long documents exceeds 1,000 tok/s. The conversation cache is kept, so follow-up questions only read the new part.</li>
 </ul><h2 id="3-memory-by-model">3. Memory by model</h2><table>
 <thead>
@@ -128,7 +128,7 @@
 </tr>
 <tr>
 <td>RAM</td>
-<td>expert 전부(Qwen3.8-Flash-Next는 24,576개, 토큰당 10개 사용). GPU에 없는 expert는 CPU가 RAM에서 바로 계산(AVX-512/AVX2)하며, GPU와 동시에 돈다</td>
+<td>expert 전부(Qwen3.8-Flash-Next는 48개 층마다 expert 512개, 모두 24,576개이고, 토큰마다 층별로 512개 중 10개를 라우팅). GPU에 없는 expert는 CPU가 RAM에서 바로 계산(AVX-512/AVX2)하며, GPU와 동시에 돈다</td>
 </tr>
 <tr>
 <td>SSD</td>
@@ -137,7 +137,7 @@
 </tbody>
 </table><ul>
 <li>VRAM이 1GB 늘면 expert 약 700개를 더 GPU에 둘 수 있다. 그래서 “빠른 GPU보다 큰 VRAM”이 중요하다.</li>
-<li>추측 디코딩(speculative decoding): 모델 자체의 MTP 층이 최대 3토큰을 draft하고, 한 번의 검증 pass에서 평균 2.4–3.2토큰을 받아 1.6–1.8배 빨라진다. 코드 수정처럼 앞 내용을 되풀이하는 답은 prompt lookup으로 최대 5토큰을 draft한다(코드 수정 6–11% 빨라짐).</li>
+<li>추측 디코딩(speculative decoding): 모델 자체의 MTP 층이 최대 3토큰을 draft하고, 48개 층 전체를 한 번 도는 검증 pass마다 평균 2.4–3.2토큰을 내 1.6–1.8배 빨라진다. 저장소가 보고하는 값은 pass당 토큰 수로, 받아들인 draft에 검증 pass가 스스로 만드는 토큰 하나를 더한 것이다(그래서 3을 넘을 수 있다). 코드 수정처럼 앞 내용을 되풀이하는 답은 prompt lookup으로 최대 5토큰을 draft한다(코드 수정 6–11% 빨라짐).</li>
 <li>긴 입력은 8,192토큰 단위로 읽고, 다음 층의 expert를 PCIe로 미리 보낸다. 긴 문서의 prefill이 1,000 tok/s 이상이다. 대화 캐시를 유지해 후속 질문은 새 부분만 읽는다.</li>
 </ul><h2 id="3-모델별-메모리">3. 모델별 메모리</h2><table>
 <thead>
