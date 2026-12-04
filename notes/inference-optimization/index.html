@@ -9,7 +9,7 @@
       try {
         if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.CSgx-0aR.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+    </script><link rel="stylesheet" href="/study/_astro/about.BqG_xEzQ.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -23,7 +23,7 @@
 <li>An MIT-licensed list maintained by Wafer, an AI kernel company. Its scope is inference only; training material is included only when the same principles carry over to inference.</li>
 <li>It is organized in the order <strong>one request → one GPU → kernels → engines → distributed</strong>.</li>
 <li>Principle: only original papers, official docs, implementation repos and reproducible implementation write-ups are included. Performance numbers are left out unless they come with the hardware, workload, precision, baseline and the method used to check correctness.</li>
-</ul><h2 id="2-read-these-first-in-this-order">2. Read these first (in this order)</h2><table>
+</ul><h2 id="2-read-these-first-in-this-order">2. Read these first (in this order)</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -73,7 +73,7 @@
 <td>TTFT, TPOT, goodput and latency-SLO metrics</td>
 </tr>
 </tbody>
-</table><p>For hands-on practice alongside these, <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a> are a good companion.</p><h2 id="3-overall-structure">3. Overall structure</h2><table>
+</table></div><p>For hands-on practice alongside these, <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a> are a good companion.</p><h2 id="3-overall-structure">3. Overall structure</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Chapter</th>
@@ -118,7 +118,7 @@
 <td>A fast-moving area; see the <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">original list</a></td>
 </tr>
 </tbody>
-</table><h2 id="4-reading-by-topic">4. Reading by topic</h2><p>Rather than reading the list from start to finish, it is more efficient to pick a topic you care about and read a few items together.</p><table>
+</table></div><h2 id="4-reading-by-topic">4. Reading by topic</h2><p>Rather than reading the list from start to finish, it is more efficient to pick a topic you care about and read a few items together.</p><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Topic</th>
@@ -163,14 +163,14 @@
 <td>If a grader measures correctness and performance separately, reward hacks appear. It is the same problem as designing an RL verifier</td>
 </tr>
 </tbody>
-</table><h2 id="5-notes">5. Notes</h2><ul>
+</table></div><h2 id="5-notes">5. Notes</h2><ul>
 <li>“<a href="https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang">Strata</a>” (OSDI 26, a paper on hierarchical context caching) in the chapter 4 KV cache systems section may be a separate project that only shares its name with the local MoE inference engine covered in the <a href="/study/notes/strata-local-moe-inference/">Strata note</a>. I have not checked.</li>
 </ul></div>
 <div class="lang-block lang-ko"><p>LLM inference 최적화와 GPU 성능 엔지니어링을 공부하기 위한 자료 모음이다. 뼈대는 큐레이션 목록 <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">wafer-ai/gpu-perf-engineering-resources</a>이고, 여기에 읽는 순서와 주제별 묶음을 정리했다.</p><p>관련 레슨: <a href="/study/llm/inference/">/study/llm/inference/</a> · 관련 노트: <a href="/study/notes/strata-local-moe-inference/">Strata: 큰 MoE를 개인 PC에서 돌리는 추론 엔진</a></p><p>심화 레슨(추론 트랙): <a href="/study/infer/roofline/">roofline과 지표</a> · <a href="/study/infer/attention-kernels/">attention kernel</a> · <a href="/study/infer/kv-cache/">KV cache 관리</a> · <a href="/study/infer/batching-scheduling/">배칭과 스케줄링</a> · <a href="/study/infer/quantization/">양자화</a> · <a href="/study/infer/speculative-decoding/">speculative decoding</a> · <a href="/study/infer/parallelism-moe/">병렬화와 MoE</a> · <a href="/study/infer/long-context/">긴 문맥 서빙</a> · <a href="/study/infer/inference-for-rl/">RL을 위한 추론</a></p><h2 id="1-목록의-성격">1. 목록의 성격</h2><ul>
 <li>AI kernel 회사 Wafer가 관리하는 MIT 라이선스 목록이다. 범위는 inference만이고, 학습 자료는 같은 원리가 inference에도 쓰일 때만 넣는다.</li>
 <li>구성 순서는 <strong>요청 하나 → GPU 하나 → kernel → 엔진 → 분산</strong>이다.</li>
 <li>원칙: 원 논문·공식 문서·구현 repo·재현 가능한 구현기만 넣는다. 성능 수치는 하드웨어·워크로드·정밀도·기준·정합성 확인 방법이 함께 없으면 뺀다.</li>
-</ul><h2 id="2-먼저-읽을-것-이-순서로">2. 먼저 읽을 것 (이 순서로)</h2><table>
+</ul><h2 id="2-먼저-읽을-것-이-순서로">2. 먼저 읽을 것 (이 순서로)</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -220,7 +220,7 @@
 <td>TTFT·TPOT·goodput·latency SLO 지표</td>
 </tr>
 </tbody>
-</table><p>실습 짝으로는 <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a>가 좋다.</p><h2 id="3-전체-구성">3. 전체 구성</h2><table>
+</table></div><p>실습 짝으로는 <a href="https://github.com/gpu-mode/lectures">GPU Mode lectures</a>가 좋다.</p><h2 id="3-전체-구성">3. 전체 구성</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>장</th>
@@ -265,7 +265,7 @@
 <td>빨리 바뀌는 영역. <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">원 목록</a> 참고</td>
 </tr>
 </tbody>
-</table><h2 id="4-주제별로-묶어-읽기">4. 주제별로 묶어 읽기</h2><p>목록을 처음부터 끝까지 읽기보다 관심 주제에 맞춰 몇 항목을 묶어 보는 편이 효율적이다.</p><table>
+</table></div><h2 id="4-주제별로-묶어-읽기">4. 주제별로 묶어 읽기</h2><p>목록을 처음부터 끝까지 읽기보다 관심 주제에 맞춰 몇 항목을 묶어 보는 편이 효율적이다.</p><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>주제</th>
@@ -310,7 +310,7 @@
 <td>채점기가 정합성과 성능을 따로 재면 reward hack이 생긴다. RL verifier 설계와 같은 문제다</td>
 </tr>
 </tbody>
-</table><h2 id="5-메모">5. 메모</h2><ul>
+</table></div><h2 id="5-메모">5. 메모</h2><ul>
 <li>4장 KV cache systems에 나오는 “<a href="https://www.usenix.org/conference/osdi26/presentation/xie-zhiqiang">Strata</a>”(OSDI 26, 계층형 context caching 논문)는 <a href="/study/notes/strata-local-moe-inference/">Strata 노트</a>에서 다룬 로컬 MoE 추론 엔진과 이름만 같은 별개 프로젝트일 수 있다. 확인하지는 않았다.</li>
 </ul></div></article> </main>  <footer class="site-footer"> <div class="container wide">
 Sungju Kim · Study —

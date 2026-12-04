@@ -9,7 +9,7 @@
       try {
         if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.CSgx-0aR.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+    </script><link rel="stylesheet" href="/study/_astro/about.BqG_xEzQ.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -22,7 +22,7 @@
 </script> </nav> </div> </header> <nav class="study-subnav" aria-label="Study"> <div class="container"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About Study</a> <div class="study-search" data-search data-index="/study/search-index.json"> <input type="search" placeholder="Search" aria-label="Search lessons and notes" autocomplete="off" spellcheck="false"> <ol class="results" hidden></ol> </div>  <script type="module">const v=()=>document.documentElement.dataset.lang==="ko"?"ko":"en",h=l=>l.replace(/[&<>"]/g,r=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[r]);document.querySelectorAll("[data-search]").forEach(l=>{if(l.dataset.bound)return;l.dataset.bound="1";const r=l.querySelector("input"),i=l.querySelector(".results");let f=null,$=null,c=0;const w=()=>$??=fetch(l.dataset.index).then(e=>e.json()).then(e=>{f=e}).catch(()=>{f=[]});function b(e,n){const a=e.toLowerCase();let o=-1;for(const d of n)if(o=a.indexOf(d),o>=0)break;if(o<0)return h(e.slice(0,140))+(e.length>140?"…":"");const t=Math.max(0,o-50);let s=h(e.slice(t,t+170));for(const d of n)s=s.replace(new RegExp(d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),g=>`<mark>${g}</mark>`);return(t>0?"…":"")+s+"…"}function p(){const e=r.value.trim().toLowerCase();if(!e||!f){i.hidden=!0;return}const n=e.split(/\s+/).filter(Boolean),a=v(),o=f.map(t=>{const s=t[a],d=s.title.toLowerCase(),g=s.heads.join(" ").toLowerCase(),q=(s.summary+" "+t.tags).toLowerCase(),k=s.text.toLowerCase();let m=0;for(const u of n){const y=d.includes(u),L=g.includes(u),E=q.includes(u),C=k.includes(u);if(!y&&!L&&!E&&!C)return null;m+=(y?12:0)+(L?4:0)+(E?3:0)+Math.min(5,k.split(u).length-1)}return{d:t,score:m}}).filter(t=>!!t).sort((t,s)=>s.score-t.score).slice(0,8);c=0,i.innerHTML=o.length?o.map(({d:t},s)=>`<li><a href="${t.url}" class="${s===0?"active":""}"><span class="k">${h(t.kind[a])}</span><span class="t">${h(t[a].title)}</span><span class="s">${b(t[a].text||t[a].summary,n)}</span></a></li>`).join(""):`<li class="none">${a==="ko"?"결과가 없습니다":"No results"}</li>`,i.hidden=!1}r.addEventListener("focus",()=>{w().then(p)}),r.addEventListener("input",()=>{w().then(p)}),r.addEventListener("keydown",e=>{const n=[...i.querySelectorAll("a")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!n.length)return;c=(c+(e.key==="ArrowDown"?1:n.length-1))%n.length,n.forEach((a,o)=>a.classList.toggle("active",o===c)),n[c].scrollIntoView({block:"nearest"})}else e.key==="Enter"?n[c]&&(window.location.href=n[c].href):e.key==="Escape"&&(i.hidden=!0,r.blur())}),document.addEventListener("click",e=>{l.contains(e.target)||(i.hidden=!0)}),window.addEventListener("langchange",()=>p()),document.addEventListener("keydown",e=>{e.key==="/"&&!e.target.closest("input, textarea, [contenteditable]")&&(e.preventDefault(),r.focus())})});</script> </div> </nav>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-11-07</div> <h1><span class="lang-ko">Weight-Space Programming: LLM이 가중치를 직접 읽고 고친다</span><span class="lang-en">Weight-Space Programming: LLMs Reading and Editing Weights Directly</span></h1> <p class="summary"><span class="lang-ko">범용 LLM이 gradient 없이 다른 신경망의 가중치를 해석하고 고치거나 새로 쓰는 실험(&quot;Sparks of Weight-Space Programming&quot;)과 그에 대한 반론·재현을 정리한다.</span><span class="lang-en">Summarizes the experiments in which a general-purpose LLM interprets, edits or writes from scratch the weights of another neural network without gradients (&quot;Sparks of Weight-Space Programming&quot;), along with the criticism and replications.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>The source is the blog post <a href="https://rikiyat.github.io/blog/weight-space-programming/">“Sparks of Weight-Space Programming”</a> (2026-11-02) by Takehi, Teoh, Zhang and Khattab of MIT CSAIL. The run logs are public at <a href="https://github.com/RikiyaT/lm_understand-logs">RikiyaT/lm_understand-logs</a>, and the edited model at <a href="https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming">RikiyaT/Qwen3.5-0.8B-weight-space-programming</a>.</p><p>Related lesson: <a href="/study/dl/transformer/">/study/dl/transformer/</a></p><h2 id="1-what-it-is">1. What it is</h2><ul>
 <li>A general-purpose LLM (GPT-6 Astra), with no optimizer or gradients, reads and interprets the weights of another neural network and edits them directly toward a natural-language goal, or writes them from scratch.</li>
 <li>It is a blog post plus released logs, not a paper. The authors themselves call it “sparks”, i.e. a very early stage, and say they are building benchmarks and a harness.</li>
-</ul><h2 id="2-experimental-results">2. Experimental results</h2><table>
+</ul><h2 id="2-experimental-results">2. Experimental results</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Experiment</th>
@@ -81,12 +81,12 @@
 <td>MATH-500 7.9 → 48.1, GSM8K 13.8 → 67.1, share of answers hitting the 32K limit 93% → 33%</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>How Qwen was fixed: it found the direction that produces repetition (looping) in the MLPs of layers 15 and 19, and subtracted that direction from 64 output columns in each. 131,072 weights were changed, 0.016% of the total.</li>
 <li>With 10 or 25 forward passes there was almost no improvement (12.3 and 14.1). The large gain appeared only at 50.</li>
 <li>Gemma 3 270M did not improve, because it repeated little to begin with (8.5%). The authors’ interpretation: “it can remove an obstacle that was in the way, but it cannot add a capability that isn’t there.”</li>
 <li>Cost, time and token counts were not disclosed.</li>
-</ul><h2 id="3-criticism-and-replications">3. Criticism and replications</h2><table>
+</ul><h2 id="3-criticism-and-replications">3. Criticism and replications</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Source</th>
@@ -115,7 +115,7 @@
 <td>A Claude agent hand-wrote weights into an empty transformer and solved 10 algorithmic tasks at 100% (within 3 attempts). The language tasks were invalid because it looked at the evaluation set</td>
 </tr>
 </tbody>
-</table><h2 id="4-takeaways">4. Takeaways</h2><ul>
+</table></div><h2 id="4-takeaways">4. Takeaways</h2><ul>
 <li>What the Qwen result actually amounts to is closer to automating steering/abliteration: “an agent finds the repetition direction through activation analysis and subtracts it from the weights.” It is the same symptom as the context overflow and repetition collapse that show up during RL training, so a small experiment that hands repetition-direction removal to an agent, instead of training, is worth trying.</li>
 <li>That said, the effect was large because this was an extreme case: a 0.8B thinking model where 93% of outputs hit the length limit. A model that repeated little to begin with (Gemma) did not improve.</li>
 <li>It is still weak for auditing. Finding backdoors or sycophancy from the weights alone failed; a tool that runs the model was needed.</li>
@@ -123,7 +123,7 @@
 <div class="lang-block lang-ko"><p>원문은 MIT CSAIL의 Takehi·Teoh·Zhang·Khattab이 쓴 블로그 <a href="https://rikiyat.github.io/blog/weight-space-programming/">“Sparks of Weight-Space Programming”</a>(2026-11-02)이다. 실행 로그는 <a href="https://github.com/RikiyaT/lm_understand-logs">RikiyaT/lm_understand-logs</a>, 고친 모델은 <a href="https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming">RikiyaT/Qwen3.5-0.8B-weight-space-programming</a>에 공개되어 있다.</p><p>관련 레슨: <a href="/study/dl/transformer/">/study/dl/transformer/</a></p><h2 id="1-무엇인가">1. 무엇인가</h2><ul>
 <li>범용 LLM(GPT-6 Astra)이 optimizer나 gradient 없이 다른 신경망의 가중치를 읽어 해석하고, 자연어 목표대로 직접 고치거나 처음부터 쓴다.</li>
 <li>논문이 아니라 블로그와 로그 공개다. 저자들도 “sparks”, 즉 아주 초기 단계라고 하며 벤치마크와 harness를 만드는 중이라고 밝힌다.</li>
-</ul><h2 id="2-실험-결과">2. 실험 결과</h2><table>
+</ul><h2 id="2-실험-결과">2. 실험 결과</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>실험</th>
@@ -182,12 +182,12 @@
 <td>MATH-500 7.9 → 48.1, GSM8K 13.8 → 67.1, 32K 한도 도달 비율 93% → 33%</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>Qwen을 고친 방법: 반복(looping)을 만드는 방향을 layer 15·19의 MLP에서 찾아, 출력 열 64개씩에서 그 방향을 빼냈다. 수정한 가중치는 131,072개로 전체의 0.016%다.</li>
 <li>forward 10회·25회로는 거의 고쳐지지 않았다(12.3·14.1). 50회에서만 큰 개선이 나왔다.</li>
 <li>Gemma 3 270M은 원래 반복이 적어(8.5%) 개선이 없었다. 저자들의 해석은 “막고 있던 장애물을 없앨 수는 있어도 없는 능력을 더하지는 못한다”는 것이다.</li>
 <li>비용·시간·토큰 수는 공개하지 않았다.</li>
-</ul><h2 id="3-반론과-재현">3. 반론과 재현</h2><table>
+</ul><h2 id="3-반론과-재현">3. 반론과 재현</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>출처</th>
@@ -216,7 +216,7 @@
 <td>Claude agent가 빈 transformer에 손으로 가중치를 써서 알고리즘 과제 10개를 100% 해결(3회 이내). 언어 과제는 평가셋을 열람해 무효</td>
 </tr>
 </tbody>
-</table><h2 id="4-정리">4. 정리</h2><ul>
+</table></div><h2 id="4-정리">4. 정리</h2><ul>
 <li>Qwen 결과의 실체는 “agent가 activation 분석으로 반복 방향을 찾아 가중치에서 빼는” steering/abliteration의 자동화에 가깝다. RL 학습 중 나타나는 context 초과·반복 붕괴와 같은 증상이라, 학습 대신 반복 방향 제거를 agent에게 맡겨 보는 작은 실험은 해 볼 만하다.</li>
 <li>다만 0.8B thinking 모델에서 93%가 길이 한도에 걸리는 극단적인 경우라 효과가 컸다. 원래 반복이 적은 모델(Gemma)에서는 개선이 없었다.</li>
 <li>감사(auditing) 용도로는 아직 약하다. 가중치만으로 백도어·아첨을 찾는 것은 실패했고, 모델을 실행하는 도구가 있어야 했다.</li>

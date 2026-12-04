@@ -9,7 +9,7 @@
       try {
         if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.CSgx-0aR.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+    </script><link rel="stylesheet" href="/study/_astro/about.BqG_xEzQ.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -31,7 +31,7 @@
 </ol>
 </li>
 <li>Only organic data was used, without distillation. This is the result of tracking data provenance so the weights can be licensed through Foundry.</li>
-</ul><h2 id="2-model-spec-comparison">2. Model spec comparison</h2><table>
+</ul><h2 id="2-model-spec-comparison">2. Model spec comparison</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th></th>
@@ -101,10 +101,10 @@
 <td>Native VLM (encoder-free)</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>Training efficiency: average MFU 21% (relative to GB200 BF16 2.5 PFLOPS, excluding recompute and optimizer FLOPs), goodput 89%.</li>
 <li>The attention row came out of the PDF table garbled and was reconstructed from positions. It is worth checking the original table.</li>
-</ul><h2 id="3-held-out-bpb-lower-is-better-figure-1">3. Held-out BPB (lower is better, Figure 1)</h2><table>
+</ul><h2 id="3-held-out-bpb-lower-is-better-figure-1">3. Held-out BPB (lower is better, Figure 1)</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Model (active/total)</th>
@@ -158,7 +158,7 @@
 <td><strong>0.3561</strong></td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>* Marked models have no public base, so they were measured with post-trained checkpoints; direct comparison comes with a caveat.</li>
 <li>Evaluation sets: code is Microsoft AI’s internal codebase; STEM, math and QA are sets commissioned from external vendors to avoid contamination. They were decontaminated against the training data.</li>
 <li>BPB (bits per byte) is tokenizer-independent, so it is used to compare models with different tokenizers.</li>
@@ -237,7 +237,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </ol>
 </li>
 <li>distillation 없이 organic 데이터만 썼다. 가중치를 Foundry를 통해 라이선스하기 위해 데이터 출처를 관리한 결과다.</li>
-</ul><h2 id="2-모델-스펙-비교">2. 모델 스펙 비교</h2><table>
+</ul><h2 id="2-모델-스펙-비교">2. 모델 스펙 비교</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th></th>
@@ -307,10 +307,10 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td>네이티브 VLM(encoder-free)</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>학습 효율: 평균 MFU 21%(GB200 BF16 2.5 PFLOPS 기준, recompute·optimizer FLOPs 제외), goodput 89%.</li>
 <li>attention 행은 PDF 표가 깨져 추출되어 위치로 재구성했다. 원문 표를 확인하는 것이 좋다.</li>
-</ul><h2 id="3-held-out-bpb-낮을수록-좋음-figure-1">3. held-out BPB (낮을수록 좋음, Figure 1)</h2><table>
+</ul><h2 id="3-held-out-bpb-낮을수록-좋음-figure-1">3. held-out BPB (낮을수록 좋음, Figure 1)</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>모델 (active/total)</th>
@@ -364,7 +364,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <td><strong>0.3561</strong></td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>* 표시는 base가 공개되지 않아 post-trained 체크포인트로 잰 것이라 직접 비교에는 단서가 붙는다.</li>
 <li>평가셋: 코드는 Microsoft AI 내부 코드베이스, STEM·수학·QA는 오염을 막기 위해 외부 업체에 의뢰해 만든 셋이다. 학습 데이터와 decontamination을 했다.</li>
 <li>BPB(bits per byte)는 tokenizer에 무관하므로 tokenizer가 다른 모델끼리 비교할 때 쓴다.</li>

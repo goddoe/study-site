@@ -9,7 +9,7 @@
       try {
         if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.CSgx-0aR.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+    </script><link rel="stylesheet" href="/study/_astro/about.BqG_xEzQ.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -19,7 +19,7 @@
       window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
     });
   });
-</script> </nav> </div> </header> <nav class="study-subnav" aria-label="Study"> <div class="container"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About Study</a> <div class="study-search" data-search data-index="/study/search-index.json"> <input type="search" placeholder="Search" aria-label="Search lessons and notes" autocomplete="off" spellcheck="false"> <ol class="results" hidden></ol> </div>  <script type="module">const v=()=>document.documentElement.dataset.lang==="ko"?"ko":"en",h=l=>l.replace(/[&<>"]/g,r=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[r]);document.querySelectorAll("[data-search]").forEach(l=>{if(l.dataset.bound)return;l.dataset.bound="1";const r=l.querySelector("input"),i=l.querySelector(".results");let f=null,$=null,c=0;const w=()=>$??=fetch(l.dataset.index).then(e=>e.json()).then(e=>{f=e}).catch(()=>{f=[]});function b(e,n){const a=e.toLowerCase();let o=-1;for(const d of n)if(o=a.indexOf(d),o>=0)break;if(o<0)return h(e.slice(0,140))+(e.length>140?"…":"");const t=Math.max(0,o-50);let s=h(e.slice(t,t+170));for(const d of n)s=s.replace(new RegExp(d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),g=>`<mark>${g}</mark>`);return(t>0?"…":"")+s+"…"}function p(){const e=r.value.trim().toLowerCase();if(!e||!f){i.hidden=!0;return}const n=e.split(/\s+/).filter(Boolean),a=v(),o=f.map(t=>{const s=t[a],d=s.title.toLowerCase(),g=s.heads.join(" ").toLowerCase(),q=(s.summary+" "+t.tags).toLowerCase(),k=s.text.toLowerCase();let m=0;for(const u of n){const y=d.includes(u),L=g.includes(u),E=q.includes(u),C=k.includes(u);if(!y&&!L&&!E&&!C)return null;m+=(y?12:0)+(L?4:0)+(E?3:0)+Math.min(5,k.split(u).length-1)}return{d:t,score:m}}).filter(t=>!!t).sort((t,s)=>s.score-t.score).slice(0,8);c=0,i.innerHTML=o.length?o.map(({d:t},s)=>`<li><a href="${t.url}" class="${s===0?"active":""}"><span class="k">${h(t.kind[a])}</span><span class="t">${h(t[a].title)}</span><span class="s">${b(t[a].text||t[a].summary,n)}</span></a></li>`).join(""):`<li class="none">${a==="ko"?"결과가 없습니다":"No results"}</li>`,i.hidden=!1}r.addEventListener("focus",()=>{w().then(p)}),r.addEventListener("input",()=>{w().then(p)}),r.addEventListener("keydown",e=>{const n=[...i.querySelectorAll("a")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!n.length)return;c=(c+(e.key==="ArrowDown"?1:n.length-1))%n.length,n.forEach((a,o)=>a.classList.toggle("active",o===c)),n[c].scrollIntoView({block:"nearest"})}else e.key==="Enter"?n[c]&&(window.location.href=n[c].href):e.key==="Escape"&&(i.hidden=!0,r.blur())}),document.addEventListener("click",e=>{l.contains(e.target)||(i.hidden=!0)}),window.addEventListener("langchange",()=>p()),document.addEventListener("keydown",e=>{e.key==="/"&&!e.target.closest("input, textarea, [contenteditable]")&&(e.preventDefault(),r.focus())})});</script> </div> </nav>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-11-04</div> <h1><span class="lang-ko">Strata: 큰 MoE 모델을 개인 PC에서 돌리는 추론 엔진</span><span class="lang-en">Strata: An Inference Engine for Running Large MoE Models on a Personal PC</span></h1> <p class="summary"><span class="lang-ko">수백 GB급 MoE 모델을 소비자 GPU, 큰 RAM, NVMe SSD에 나눠 올려 로컬에서 돌리는 오픈소스 엔진 Strata의 구조와 실측 수치를 정리한다.</span><span class="lang-en">The architecture and measured numbers of Strata, an open-source engine that runs MoE models of hundreds of GB locally by splitting them across a consumer GPU, a large RAM and an NVMe SSD.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>Sources are the README, <code>docs/HOW_IT_WORKS.md</code>, <code>docs/MODELS.md</code> and <code>docs/SAFETY.md</code> of the <a href="https://github.com/niko1221/strata">niko1221/strata</a> repo (as of v0.2.10, released 2026-11-02). All numbers are the repo documentation’s own measurements; I have not reproduced them.</p><p>Related lesson: <a href="/study/llm/inference/">/study/llm/inference/</a> · Related note: <a href="/study/notes/inference-optimization/">Inference optimization reading list</a></p><h2 id="1-in-one-line">1. In one line</h2><p>A C++ engine (partly built on llama.cpp/ggml, MIT) that runs MoE models needing hundreds of GB of GPU memory (Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash-1017, etc.) by splitting them across a 12–24GB consumer GPU + lots of RAM + an NVMe SSD. It has a desktop app and a terminal app, and serves an OpenAI- and Anthropic-compatible API on localhost so you can plug in coding agents such as Claude Code, Codex and OpenCode. It was created on 2026-09-24 and has about 39K GitHub stars (as of early November).</p><h2 id="2-how-it-fits">2. How it fits</h2><table>
+</script> </nav> </div> </header> <nav class="study-subnav" aria-label="Study"> <div class="container"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About Study</a> <div class="study-search" data-search data-index="/study/search-index.json"> <input type="search" placeholder="Search" aria-label="Search lessons and notes" autocomplete="off" spellcheck="false"> <ol class="results" hidden></ol> </div>  <script type="module">const v=()=>document.documentElement.dataset.lang==="ko"?"ko":"en",h=l=>l.replace(/[&<>"]/g,r=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[r]);document.querySelectorAll("[data-search]").forEach(l=>{if(l.dataset.bound)return;l.dataset.bound="1";const r=l.querySelector("input"),i=l.querySelector(".results");let f=null,$=null,c=0;const w=()=>$??=fetch(l.dataset.index).then(e=>e.json()).then(e=>{f=e}).catch(()=>{f=[]});function b(e,n){const a=e.toLowerCase();let o=-1;for(const d of n)if(o=a.indexOf(d),o>=0)break;if(o<0)return h(e.slice(0,140))+(e.length>140?"…":"");const t=Math.max(0,o-50);let s=h(e.slice(t,t+170));for(const d of n)s=s.replace(new RegExp(d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),g=>`<mark>${g}</mark>`);return(t>0?"…":"")+s+"…"}function p(){const e=r.value.trim().toLowerCase();if(!e||!f){i.hidden=!0;return}const n=e.split(/\s+/).filter(Boolean),a=v(),o=f.map(t=>{const s=t[a],d=s.title.toLowerCase(),g=s.heads.join(" ").toLowerCase(),q=(s.summary+" "+t.tags).toLowerCase(),k=s.text.toLowerCase();let m=0;for(const u of n){const y=d.includes(u),L=g.includes(u),E=q.includes(u),C=k.includes(u);if(!y&&!L&&!E&&!C)return null;m+=(y?12:0)+(L?4:0)+(E?3:0)+Math.min(5,k.split(u).length-1)}return{d:t,score:m}}).filter(t=>!!t).sort((t,s)=>s.score-t.score).slice(0,8);c=0,i.innerHTML=o.length?o.map(({d:t},s)=>`<li><a href="${t.url}" class="${s===0?"active":""}"><span class="k">${h(t.kind[a])}</span><span class="t">${h(t[a].title)}</span><span class="s">${b(t[a].text||t[a].summary,n)}</span></a></li>`).join(""):`<li class="none">${a==="ko"?"결과가 없습니다":"No results"}</li>`,i.hidden=!1}r.addEventListener("focus",()=>{w().then(p)}),r.addEventListener("input",()=>{w().then(p)}),r.addEventListener("keydown",e=>{const n=[...i.querySelectorAll("a")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!n.length)return;c=(c+(e.key==="ArrowDown"?1:n.length-1))%n.length,n.forEach((a,o)=>a.classList.toggle("active",o===c)),n[c].scrollIntoView({block:"nearest"})}else e.key==="Enter"?n[c]&&(window.location.href=n[c].href):e.key==="Escape"&&(i.hidden=!0,r.blur())}),document.addEventListener("click",e=>{l.contains(e.target)||(i.hidden=!0)}),window.addEventListener("langchange",()=>p()),document.addEventListener("keydown",e=>{e.key==="/"&&!e.target.closest("input, textarea, [contenteditable]")&&(e.preventDefault(),r.focus())})});</script> </div> </nav>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-11-04</div> <h1><span class="lang-ko">Strata: 큰 MoE 모델을 개인 PC에서 돌리는 추론 엔진</span><span class="lang-en">Strata: An Inference Engine for Running Large MoE Models on a Personal PC</span></h1> <p class="summary"><span class="lang-ko">수백 GB급 MoE 모델을 소비자 GPU, 큰 RAM, NVMe SSD에 나눠 올려 로컬에서 돌리는 오픈소스 엔진 Strata의 구조와 실측 수치를 정리한다.</span><span class="lang-en">The architecture and measured numbers of Strata, an open-source engine that runs MoE models of hundreds of GB locally by splitting them across a consumer GPU, a large RAM and an NVMe SSD.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>Sources are the README, <code>docs/HOW_IT_WORKS.md</code>, <code>docs/MODELS.md</code> and <code>docs/SAFETY.md</code> of the <a href="https://github.com/niko1221/strata">niko1221/strata</a> repo (as of v0.2.10, released 2026-11-02). All numbers are the repo documentation’s own measurements; I have not reproduced them.</p><p>Related lesson: <a href="/study/llm/inference/">/study/llm/inference/</a> · Related note: <a href="/study/notes/inference-optimization/">Inference optimization reading list</a></p><h2 id="1-in-one-line">1. In one line</h2><p>A C++ engine (partly built on llama.cpp/ggml, MIT) that runs MoE models needing hundreds of GB of GPU memory (Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash-1017, etc.) by splitting them across a 12–24GB consumer GPU + lots of RAM + an NVMe SSD. It has a desktop app and a terminal app, and serves an OpenAI- and Anthropic-compatible API on localhost so you can plug in coding agents such as Claude Code, Codex and OpenCode. It was created on 2026-09-24 and has about 39K GitHub stars (as of early November).</p><h2 id="2-how-it-fits">2. How it fits</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Location</th>
@@ -40,11 +40,11 @@
 <td>A 28.8GB n-gram lookup table. Only a few rows are read per token</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>Each extra 1GB of VRAM lets about 700 more experts live on the GPU. That is why “more VRAM beats a faster GPU.”</li>
 <li>Speculative decoding: the model’s own MTP layer drafts up to 3 tokens, and one verification pass over all 48 layers yields 2.4–3.2 tokens on average, for a 1.6–1.8× speedup. The repo reports tokens per pass, which counts the token the verification pass produces itself on top of the accepted drafts (so it can exceed 3). For answers that repeat earlier content, such as code edits, prompt lookup drafts up to 5 tokens (code edits get 6–11% faster).</li>
 <li>Long inputs are read in 8,192-token chunks, with the next layer’s experts sent ahead over PCIe. Prefill on long documents exceeds 1,000 tok/s. The conversation cache is kept, so follow-up questions only read the new part.</li>
-</ul><h2 id="3-memory-by-model">3. Memory by model</h2><table>
+</ul><h2 id="3-memory-by-model">3. Memory by model</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -69,7 +69,7 @@
 <td>GPU 12GB+, RAM 46GB+ (64GB recommended), NVMe. Whatever does not fit in RAM is read from the SSD. 8K context</td>
 </tr>
 </tbody>
-</table><p>DeepSeek 2.00 bpw speed (README, as of Strata 0.2.5):</p><table>
+</table></div><p>DeepSeek 2.00 bpw speed (README, as of Strata 0.2.5):</p><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Hardware</th>
@@ -104,7 +104,7 @@
 <td align="right">87 tok/s (4K)</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>“Faster” mode uses only 5 of the 6 experts per token (the default on GPUs with 16GB or less).</li>
 <li>Even with the same prompt, answers can differ from run to run because the set of experts on the GPU keeps changing.</li>
 <li>Supported hardware: NVIDIA RTX 20–50, AMD RX 7000/9000 and R9700 (HIP), Intel Arc (Linux), Apple Silicon, Strix Halo, DGX Spark.</li>
@@ -117,7 +117,7 @@
 <li>It shows that a large DeepSeek-V4.1-Flash-class MoE can run at single-digit tok/s on a PC with a 12GB GPU + 64GB RAM. It is not for training or bulk generation, but for a personal local coding agent or demos.</li>
 <li>The core technique, “cache only the frequently used experts on the GPU and let the CPU compute the rest concurrently,” is a common idea in MoE offloaded serving (the same family as llama.cpp’s <code>-ot</code> option and ktransformers).</li>
 </ul></div>
-<div class="lang-block lang-ko"><p>출처는 <a href="https://github.com/niko1221/strata">niko1221/strata</a> repo의 README, <code>docs/HOW_IT_WORKS.md</code>, <code>docs/MODELS.md</code>, <code>docs/SAFETY.md</code>(v0.2.10, 2026-11-02 릴리스 기준)다. 숫자는 모두 repo 문서의 자체 측정이며 재현하지 않았다.</p><p>관련 레슨: <a href="/study/llm/inference/">/study/llm/inference/</a> · 관련 노트: <a href="/study/notes/inference-optimization/">Inference 최적화 읽기 목록</a></p><h2 id="1-한-줄-요약">1. 한 줄 요약</h2><p>수백 GB의 GPU 메모리가 필요한 MoE 모델(Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash-1017 등)을 12–24GB 소비자 GPU + 큰 RAM + NVMe SSD로 나눠 돌리는 C++ 엔진이다(llama.cpp/ggml 일부 사용, MIT). 데스크톱 앱과 터미널 앱이 있고, localhost에 OpenAI·Anthropic 호환 API를 띄워 Claude Code·Codex·OpenCode 같은 코딩 agent를 붙일 수 있다. 2026-09-24에 만들어졌고 GitHub 별이 약 3.9만(11월 초 기준)이다.</p><h2 id="2-어떻게-맞추나">2. 어떻게 맞추나</h2><table>
+<div class="lang-block lang-ko"><p>출처는 <a href="https://github.com/niko1221/strata">niko1221/strata</a> repo의 README, <code>docs/HOW_IT_WORKS.md</code>, <code>docs/MODELS.md</code>, <code>docs/SAFETY.md</code>(v0.2.10, 2026-11-02 릴리스 기준)다. 숫자는 모두 repo 문서의 자체 측정이며 재현하지 않았다.</p><p>관련 레슨: <a href="/study/llm/inference/">/study/llm/inference/</a> · 관련 노트: <a href="/study/notes/inference-optimization/">Inference 최적화 읽기 목록</a></p><h2 id="1-한-줄-요약">1. 한 줄 요약</h2><p>수백 GB의 GPU 메모리가 필요한 MoE 모델(Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash-1017 등)을 12–24GB 소비자 GPU + 큰 RAM + NVMe SSD로 나눠 돌리는 C++ 엔진이다(llama.cpp/ggml 일부 사용, MIT). 데스크톱 앱과 터미널 앱이 있고, localhost에 OpenAI·Anthropic 호환 API를 띄워 Claude Code·Codex·OpenCode 같은 코딩 agent를 붙일 수 있다. 2026-09-24에 만들어졌고 GitHub 별이 약 3.9만(11월 초 기준)이다.</p><h2 id="2-어떻게-맞추나">2. 어떻게 맞추나</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>자리</th>
@@ -138,11 +138,11 @@
 <td>28.8GB n-gram lookup table. 토큰당 몇 줄만 읽는다</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>VRAM이 1GB 늘면 expert 약 700개를 더 GPU에 둘 수 있다. 그래서 “빠른 GPU보다 큰 VRAM”이 중요하다.</li>
 <li>추측 디코딩(speculative decoding): 모델 자체의 MTP 층이 최대 3토큰을 draft하고, 48개 층 전체를 한 번 도는 검증 pass마다 평균 2.4–3.2토큰을 내 1.6–1.8배 빨라진다. 저장소가 보고하는 값은 pass당 토큰 수로, 받아들인 draft에 검증 pass가 스스로 만드는 토큰 하나를 더한 것이다(그래서 3을 넘을 수 있다). 코드 수정처럼 앞 내용을 되풀이하는 답은 prompt lookup으로 최대 5토큰을 draft한다(코드 수정 6–11% 빨라짐).</li>
 <li>긴 입력은 8,192토큰 단위로 읽고, 다음 층의 expert를 PCIe로 미리 보낸다. 긴 문서의 prefill이 1,000 tok/s 이상이다. 대화 캐시를 유지해 후속 질문은 새 부분만 읽는다.</li>
-</ul><h2 id="3-모델별-메모리">3. 모델별 메모리</h2><table>
+</ul><h2 id="3-모델별-메모리">3. 모델별 메모리</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>모델</th>
@@ -167,7 +167,7 @@
 <td>GPU 12GB 이상, RAM 46GB 이상(64GB 권장), NVMe. RAM에 안 들어가는 부분은 SSD에서 읽는다. 문맥 8K</td>
 </tr>
 </tbody>
-</table><p>DeepSeek 2.00 bpw 속도(README, Strata 0.2.5 기준):</p><table>
+</table></div><p>DeepSeek 2.00 bpw 속도(README, Strata 0.2.5 기준):</p><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>하드웨어</th>
@@ -202,7 +202,7 @@
 <td align="right">87 tok/s (4K)</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li>“Faster” 모드는 토큰당 expert 6개 중 5개만 쓴다(16GB 이하 GPU의 기본값).</li>
 <li>같은 프롬프트라도 GPU에 올라간 expert가 계속 바뀌어 답이 run마다 다를 수 있다.</li>
 <li>지원 하드웨어: NVIDIA RTX 20–50, AMD RX 7000/9000·R9700(HIP), Intel Arc(Linux), Apple Silicon, Strix Halo, DGX Spark.</li>

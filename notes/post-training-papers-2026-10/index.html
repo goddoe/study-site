@@ -9,7 +9,7 @@
       try {
         if (localStorage.getItem('side') === 'collapsed') document.documentElement.dataset.side = 'collapsed';
       } catch (e) {}
-    </script><link rel="stylesheet" href="/study/_astro/about.CSgx-0aR.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
+    </script><link rel="stylesheet" href="/study/_astro/about.BqG_xEzQ.css"></head> <body> <!-- Same header as goddoe.github.io (BaseLayout + global.css): keep in sync. --> <header class="site-header"> <div class="container"> <p class="site-title"><a href="/">Sungju Kim</a></p> <nav class="site-nav"> <a href="/">Blog</a> <a href="/creative/">Creative</a> <a href="/study/" aria-current="page">Study</a> <a href="/about/">About</a> <span class="lang-switch"> <button data-lang="en">EN</button><span class="sep">|</span><button data-lang="ko">KO</button> </span> <script>
   document.querySelectorAll('.lang-switch button').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var lang = btn.dataset.lang;
@@ -19,7 +19,7 @@
       window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: lang } }));
     });
   });
-</script> </nav> </div> </header> <nav class="study-subnav" aria-label="Study"> <div class="container"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About Study</a> <div class="study-search" data-search data-index="/study/search-index.json"> <input type="search" placeholder="Search" aria-label="Search lessons and notes" autocomplete="off" spellcheck="false"> <ol class="results" hidden></ol> </div>  <script type="module">const v=()=>document.documentElement.dataset.lang==="ko"?"ko":"en",h=l=>l.replace(/[&<>"]/g,r=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[r]);document.querySelectorAll("[data-search]").forEach(l=>{if(l.dataset.bound)return;l.dataset.bound="1";const r=l.querySelector("input"),i=l.querySelector(".results");let f=null,$=null,c=0;const w=()=>$??=fetch(l.dataset.index).then(e=>e.json()).then(e=>{f=e}).catch(()=>{f=[]});function b(e,n){const a=e.toLowerCase();let o=-1;for(const d of n)if(o=a.indexOf(d),o>=0)break;if(o<0)return h(e.slice(0,140))+(e.length>140?"…":"");const t=Math.max(0,o-50);let s=h(e.slice(t,t+170));for(const d of n)s=s.replace(new RegExp(d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),g=>`<mark>${g}</mark>`);return(t>0?"…":"")+s+"…"}function p(){const e=r.value.trim().toLowerCase();if(!e||!f){i.hidden=!0;return}const n=e.split(/\s+/).filter(Boolean),a=v(),o=f.map(t=>{const s=t[a],d=s.title.toLowerCase(),g=s.heads.join(" ").toLowerCase(),q=(s.summary+" "+t.tags).toLowerCase(),k=s.text.toLowerCase();let m=0;for(const u of n){const y=d.includes(u),L=g.includes(u),E=q.includes(u),C=k.includes(u);if(!y&&!L&&!E&&!C)return null;m+=(y?12:0)+(L?4:0)+(E?3:0)+Math.min(5,k.split(u).length-1)}return{d:t,score:m}}).filter(t=>!!t).sort((t,s)=>s.score-t.score).slice(0,8);c=0,i.innerHTML=o.length?o.map(({d:t},s)=>`<li><a href="${t.url}" class="${s===0?"active":""}"><span class="k">${h(t.kind[a])}</span><span class="t">${h(t[a].title)}</span><span class="s">${b(t[a].text||t[a].summary,n)}</span></a></li>`).join(""):`<li class="none">${a==="ko"?"결과가 없습니다":"No results"}</li>`,i.hidden=!1}r.addEventListener("focus",()=>{w().then(p)}),r.addEventListener("input",()=>{w().then(p)}),r.addEventListener("keydown",e=>{const n=[...i.querySelectorAll("a")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!n.length)return;c=(c+(e.key==="ArrowDown"?1:n.length-1))%n.length,n.forEach((a,o)=>a.classList.toggle("active",o===c)),n[c].scrollIntoView({block:"nearest"})}else e.key==="Enter"?n[c]&&(window.location.href=n[c].href):e.key==="Escape"&&(i.hidden=!0,r.blur())}),document.addEventListener("click",e=>{l.contains(e.target)||(i.hidden=!0)}),window.addEventListener("langchange",()=>p()),document.addEventListener("keydown",e=>{e.key==="/"&&!e.target.closest("input, textarea, [contenteditable]")&&(e.preventDefault(),r.focus())})});</script> </div> </nav>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-10-13</div> <h1><span class="lang-ko">사후학습·Agent RL 논문 5편 (2026년 9–10월)</span><span class="lang-en">Five Post-training and Agent RL Papers (Sep–Oct 2026)</span></h1> <p class="summary"><span class="lang-ko">on-policy 방향으로 제한한 SFT, 자기 회고 증류, 코딩 agent용 verbal critic, 초장기 agent RL 시스템, 학습형 context 압축까지 2026년 가을 사후학습 논문 5편을 정리한다.</span><span class="lang-en">Five post-training papers from autumn 2026: SFT restricted to the on-policy direction, self-retrospection distillation, a verbal critic for coding agents, a very long-horizon agent RL system, and learned context compaction.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>A summary of five post-training and agent-RL papers released in September–October 2026. The numbers were checked against the arXiv originals (HTML and PDF). Items marked <strong>[Interpretation]</strong> are the reader’s interpretation, not claims made by the papers.</p><p>Related lessons: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="easy-mistakes-when-summarizing-these">Easy mistakes when summarizing these</h2><table>
+</script> </nav> </div> </header> <nav class="study-subnav" aria-label="Study"> <div class="container"> <a href="/study/">Curriculum</a> <a href="/study/notes/" aria-current="page">Notes</a> <a href="/study/about/">About Study</a> <div class="study-search" data-search data-index="/study/search-index.json"> <input type="search" placeholder="Search" aria-label="Search lessons and notes" autocomplete="off" spellcheck="false"> <ol class="results" hidden></ol> </div>  <script type="module">const v=()=>document.documentElement.dataset.lang==="ko"?"ko":"en",h=l=>l.replace(/[&<>"]/g,r=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[r]);document.querySelectorAll("[data-search]").forEach(l=>{if(l.dataset.bound)return;l.dataset.bound="1";const r=l.querySelector("input"),i=l.querySelector(".results");let f=null,$=null,c=0;const w=()=>$??=fetch(l.dataset.index).then(e=>e.json()).then(e=>{f=e}).catch(()=>{f=[]});function b(e,n){const a=e.toLowerCase();let o=-1;for(const d of n)if(o=a.indexOf(d),o>=0)break;if(o<0)return h(e.slice(0,140))+(e.length>140?"…":"");const t=Math.max(0,o-50);let s=h(e.slice(t,t+170));for(const d of n)s=s.replace(new RegExp(d.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),g=>`<mark>${g}</mark>`);return(t>0?"…":"")+s+"…"}function p(){const e=r.value.trim().toLowerCase();if(!e||!f){i.hidden=!0;return}const n=e.split(/\s+/).filter(Boolean),a=v(),o=f.map(t=>{const s=t[a],d=s.title.toLowerCase(),g=s.heads.join(" ").toLowerCase(),q=(s.summary+" "+t.tags).toLowerCase(),k=s.text.toLowerCase();let m=0;for(const u of n){const y=d.includes(u),L=g.includes(u),E=q.includes(u),C=k.includes(u);if(!y&&!L&&!E&&!C)return null;m+=(y?12:0)+(L?4:0)+(E?3:0)+Math.min(5,k.split(u).length-1)}return{d:t,score:m}}).filter(t=>!!t).sort((t,s)=>s.score-t.score).slice(0,8);c=0,i.innerHTML=o.length?o.map(({d:t},s)=>`<li><a href="${t.url}" class="${s===0?"active":""}"><span class="k">${h(t.kind[a])}</span><span class="t">${h(t[a].title)}</span><span class="s">${b(t[a].text||t[a].summary,n)}</span></a></li>`).join(""):`<li class="none">${a==="ko"?"결과가 없습니다":"No results"}</li>`,i.hidden=!1}r.addEventListener("focus",()=>{w().then(p)}),r.addEventListener("input",()=>{w().then(p)}),r.addEventListener("keydown",e=>{const n=[...i.querySelectorAll("a")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!n.length)return;c=(c+(e.key==="ArrowDown"?1:n.length-1))%n.length,n.forEach((a,o)=>a.classList.toggle("active",o===c)),n[c].scrollIntoView({block:"nearest"})}else e.key==="Enter"?n[c]&&(window.location.href=n[c].href):e.key==="Escape"&&(i.hidden=!0,r.blur())}),document.addEventListener("click",e=>{l.contains(e.target)||(i.hidden=!0)}),window.addEventListener("langchange",()=>p()),document.addEventListener("keydown",e=>{e.key==="/"&&!e.target.closest("input, textarea, [contenteditable]")&&(e.preventDefault(),r.focus())})});</script> </div> </nav>  <main class="container"> <header class="lesson-header"> <div class="kicker"><a href="/study/notes/" style="color:inherit">Notes</a> · 2026-10-13</div> <h1><span class="lang-ko">사후학습·Agent RL 논문 5편 (2026년 9–10월)</span><span class="lang-en">Five Post-training and Agent RL Papers (Sep–Oct 2026)</span></h1> <p class="summary"><span class="lang-ko">on-policy 방향으로 제한한 SFT, 자기 회고 증류, 코딩 agent용 verbal critic, 초장기 agent RL 시스템, 학습형 context 압축까지 2026년 가을 사후학습 논문 5편을 정리한다.</span><span class="lang-en">Five post-training papers from autumn 2026: SFT restricted to the on-policy direction, self-retrospection distillation, a verbal critic for coding agents, a very long-horizon agent RL system, and learned context compaction.</span></p>  </header> <article class="prose"><div class="lang-block lang-en"><p>A summary of five post-training and agent-RL papers released in September–October 2026. The numbers were checked against the arXiv originals (HTML and PDF). Items marked <strong>[Interpretation]</strong> are the reader’s interpretation, not claims made by the papers.</p><p>Related lessons: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="easy-mistakes-when-summarizing-these">Easy mistakes when summarizing these</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Paper</th>
@@ -48,7 +48,7 @@
 <td>The judge is GPT-5.5-Codex, and RL uses a 32K sequence limit</td>
 </tr>
 </tbody>
-</table><h2 id="1-opsft-the-on-policy-update-direction-is-what-generalizes">1. OPSFT: the on-policy update direction is what generalizes</h2><ul>
+</table></div><h2 id="1-opsft-the-on-policy-update-direction-is-what-generalizes">1. OPSFT: the on-policy update direction is what generalizes</h2><ul>
 <li>Shufan Shen et al., ICT CAS, UCAS, Meituan · <a href="https://arxiv.org/abs/2609.36659">arXiv 2609.36659</a> (2026-09-29) · “On-Policy Parameter Update Direction Underlies Generalization in LLM Post-Training”</li>
 <li><strong>In one line</strong>: if SFT updates are allowed <strong>only along the sign direction</strong> of the cumulative update of on-policy training (GRPO/OPD), SFT generalizes as well as on-policy training.</li>
 <li><strong>Method</strong>
@@ -91,7 +91,7 @@
 <li>Table 3 (Qwen3.5-9B, SFT on 67 tasks, held-out SWE-Pro / TB-2.1 is OOD, Terminus-2 harness):</li>
 </ul>
 </li>
-</ul><table>
+</ul><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Training data</th>
@@ -116,7 +116,7 @@
 <td align="right">25.8</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li><strong>[Interpretation]</strong>
 <ul>
 <li>SFT on a strong teacher’s trajectories raises the in-distribution score, but the OOD evaluation in a different harness (TB-2.1) collapsed from 23.6 to 7.9. This is a direct warning for teacher-distillation approaches.</li>
@@ -148,7 +148,7 @@
 <li><strong>Results</strong> (Qwen3-Coder-30B-A3B, SWE-bench Verified / PolyBench Verified): base 30.4 / 19.5, SFT 32.2 / 21.7, SFT → RL 39.6 / 24.5. Higher than baselines such as fixed 16K compaction (28.8 / 18.6). Most of the gain (+7.4) came from the RL stage.</li>
 <li><strong>[Interpretation]</strong> Sharing advantages across segments can be transplanted into other GRPO-style training. It is a candidate for replacing a harness that summarizes on a length trigger with learned compaction. However, one should keep in mind that training uses 32K while evaluation contexts can be much longer.</li>
 </ul></div>
-<div class="lang-block lang-ko"><p>2026년 9–10월에 나온 사후학습·agent RL 논문 5편을 정리한다. 숫자는 arXiv 원문(HTML·PDF)과 대조했다. <strong>[해석]</strong> 표시는 논문 주장이 아니라 읽은 사람의 해석이다.</p><p>관련 레슨: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="요약할-때-틀리기-쉬운-점">요약할 때 틀리기 쉬운 점</h2><table>
+<div class="lang-block lang-ko"><p>2026년 9–10월에 나온 사후학습·agent RL 논문 5편을 정리한다. 숫자는 arXiv 원문(HTML·PDF)과 대조했다. <strong>[해석]</strong> 표시는 논문 주장이 아니라 읽은 사람의 해석이다.</p><p>관련 레슨: <a href="/study/llm/sft/">/study/llm/sft/</a> · <a href="/study/rlhf/rlvr-grpo/">/study/rlhf/rlvr-grpo/</a> · <a href="/study/rlhf/agent-rl/">/study/rlhf/agent-rl/</a> · <a href="/study/rlhf/distillation/">/study/rlhf/distillation/</a></p><h2 id="요약할-때-틀리기-쉬운-점">요약할 때 틀리기 쉬운 점</h2><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>논문</th>
@@ -177,7 +177,7 @@
 <td>judge는 GPT-5.5-Codex, RL은 32K 시퀀스 제한이다</td>
 </tr>
 </tbody>
-</table><h2 id="1-opsft-on-policy-업데이트-방향이-일반화를-만든다">1. OPSFT: on-policy 업데이트 방향이 일반화를 만든다</h2><ul>
+</table></div><h2 id="1-opsft-on-policy-업데이트-방향이-일반화를-만든다">1. OPSFT: on-policy 업데이트 방향이 일반화를 만든다</h2><ul>
 <li>Shufan Shen 외, 중국과학원 ICT·UCAS·Meituan · <a href="https://arxiv.org/abs/2609.36659">arXiv 2609.36659</a> (2026-09-29) · “On-Policy Parameter Update Direction Underlies Generalization in LLM Post-Training”</li>
 <li><strong>한 줄</strong>: SFT 업데이트를 on-policy 학습(GRPO/OPD) 누적 업데이트의 <strong>부호 방향으로만</strong> 허용하면 SFT도 on-policy 수준으로 일반화한다.</li>
 <li><strong>방법</strong>
@@ -220,7 +220,7 @@
 <li>Table 3(Qwen3.5-9B, 67개 태스크로 SFT, held-out SWE-Pro / TB-2.1은 OOD, Terminus-2 harness):</li>
 </ul>
 </li>
-</ul><table>
+</ul><div class="table-wrap"><table>
 <thead>
 <tr>
 <th>학습 데이터</th>
@@ -245,7 +245,7 @@
 <td align="right">25.8</td>
 </tr>
 </tbody>
-</table><ul>
+</table></div><ul>
 <li><strong>[해석]</strong>
 <ul>
 <li>강한 teacher의 궤적으로 SFT하면 in-distribution 점수는 오르지만, 다른 harness의 OOD 평가(TB-2.1)는 23.6 → 7.9로 무너졌다. teacher distillation 계열에 대한 직접적인 경고다.</li>
